@@ -8,7 +8,7 @@ import {MenuItem,Offer,SiteState,LoginRate,AdminSession,AuditLog,Media} from '..
 import {InputError,menuInput,offerInput,nameKey,guessCategory} from '../lib/validation.js';
 const starter=JSON.parse(readFileSync(new URL('../lib/starter-menu.json',import.meta.url),'utf8'));
 const COOKIE='hardees_admin';
-function secret(){const s=process.env.JWT_SECRET;if(!s||s.length<32)throw new Error('Configure JWT_SECRET (32+ characters).');return s;}
+function secret(){const s=process.env.JWT_SECRET;if(!s||s.length<32){const error=new Error('Configure JWT_SECRET (32+ characters).');error.code='JWT_SECRET_INVALID';throw error;}return s;}
 function cookie(req,value,age){const local=/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host||'');return `${COOKIE}=${value}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${age}${local&&process.env.VERCEL!=='1'?'':'; Secure'}`;}
 function token(req){return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';}
 async function admin(req){const signed=token(req);if(!signed)return null;try{const t=jwt.verify(signed,secret(),{algorithms:['HS256'],issuer:'hardees'});if(t.role==='admin'&&t.username===process.env.ADMIN_USERNAME&&await AdminSession.exists({_id:t.jti,expiresAt:{$gt:new Date()}}))return t;}catch(e){if(e.name!=='JsonWebTokenError'&&e.name!=='TokenExpiredError'&&e.name!=='NotBeforeError')throw e;}return null;}
@@ -23,18 +23,25 @@ export default async function handler(req,res){
  const send=(status,body)=>res.status(status).json(body);
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  const method=req.method;const path=(req.url||'').split('?')[0].replace(/^\/api\/?/,'').split('/').filter(Boolean);const route=path.join('/');
+ let operation='request validation';
  try{
   if(!['GET','POST','PUT','DELETE'].includes(method))return send(405,{error:'Method not allowed.'});
   if(method!=='GET'){originCheck(req);if(method!=='DELETE'&&!String(req.headers['content-type']||'').includes('application/json'))return send(415,{error:'JSON required.'});}
+  operation='MongoDB connection';
   await connectDB();
+  operation='API route handling';
   if(path[0]==='media'&&path.length===2&&method==='GET'){if(!/^[a-f0-9]{64}$/.test(path[1]))return send(404,{error:'Image not found.'});const media=await Media.findById(path[1]);if(!media)return send(404,{error:'Image not found.'});res.setHeader('Content-Type',media.mime);res.setHeader('Cache-Control','public, max-age=31536000, immutable');return res.status(200).end(Buffer.from(media.bytes));}
   if(route==='health'&&method==='GET')return send(200,{ok:true,database:'connected'});
   if(route==='auth/login'&&method==='POST'){
-   const {username,password}=req.body||{};const expectedUser=process.env.ADMIN_USERNAME,hash=process.env.ADMIN_PASSWORD_HASH;secret();if(!expectedUser||!hash)throw new Error('Admin credentials not configured.');
+   operation='admin login configuration';
+   const {username,password}=req.body||{};const expectedUser=process.env.ADMIN_USERNAME,hash=process.env.ADMIN_PASSWORD_HASH;secret();if(!expectedUser||!hash){const error=new Error('Admin credentials not configured.');error.code='ADMIN_CREDENTIALS_MISSING';throw error;}
    const ip=String(req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim();const window=Math.floor(Date.now()/900000);const key=createHash('sha256').update(`${ip}:${window}`).digest('hex');
+   operation='login rate-limit lookup';
    const rate=await LoginRate.findOneAndUpdate({_id:key},{$inc:{count:1},$setOnInsert:{expiresAt:new Date((window+1)*900000)}},{upsert:true,new:true});
    if(rate.count>10){res.setHeader('Retry-After',String(Math.ceil(((window+1)*900000-Date.now())/1000)));return send(429,{error:'Too many login attempts. Try again later.'});}
+   operation='admin password verification';
    if(typeof username!=='string'||typeof password!=='string'||Buffer.byteLength(password,'utf8')>72||!(await bcrypt.compare(password,hash))||username!==expectedUser)return send(401,{error:'Invalid username or password.'});
+   operation='admin session creation';
    const jti=randomUUID();await AdminSession.create({_id:jti,expiresAt:new Date(Date.now()+8*3600000)});const signed=jwt.sign({role:'admin',username},secret(),{algorithm:'HS256',issuer:'hardees',jwtid:jti,expiresIn:'8h'});res.setHeader('Set-Cookie',cookie(req,signed,28800));await log({username},'login','auth','');return send(200,{username});
   }
   if(route==='auth/session'&&method==='GET'){const user=await admin(req);return send(200,{authenticated:!!user,username:user?.username});}
@@ -52,5 +59,5 @@ export default async function handler(req,res){
    if(id&&method==='DELETE'){const item=await Model.findByIdAndDelete(id);if(!item)return send(404,{error:'Record not found.'});await log(user,'delete',path[0],id);return send(200,{ok:true});}
   }
   return send(404,{error:'API route not found.'});
- }catch(e){if(e instanceof InputError)return send(e.status,{error:e.message});if(e.code===11000)return send(409,{error:'Record already exists or was initialized concurrently. Refresh and retry.'});console.error('API error:',e.name,e.code||'');return send(500,{error:'Server error. Check database configuration and function logs.'});}
+ }catch(e){if(e instanceof InputError)return send(e.status,{error:e.message});if(e.code===11000)return send(409,{error:'Record already exists or was initialized concurrently. Refresh and retry.'});const details={operation,route:['health','menu','offers','auth/login','auth/session','auth/logout'].includes(route)?route:'other',errorName:typeof e.name==='string'?e.name:'Error'};if(typeof e.code==='string'||typeof e.code==='number')details.code=e.code;if(typeof e.cause?.name==='string')details.causeName=e.cause.name;if(typeof e.cause?.code==='string'||typeof e.cause?.code==='number')details.causeCode=e.cause.code;if(typeof e.reason?.type==='string')details.serverSelectionReason=e.reason.type;console.error('API request failed:',details);return send(500,{error:'Server error. Check database configuration and function logs.'});}
 }

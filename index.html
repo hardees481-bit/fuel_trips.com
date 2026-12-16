@@ -798,10 +798,13 @@
 </div>
 <div aria-hidden="true" aria-label="Fuel Trips video" aria-modal="true" class="video-ad-backdrop" id="video-ad-popup" role="dialog">
 <section class="video-ad-dialog">
-<video autoplay="" controls="" id="video-ad-player" muted="" playsinline="" preload="auto">
+<video autoplay="" id="video-ad-player" muted="" playsinline="" preload="auto">
 <source src="assets/fuel-trips-popup.mp4" type="video/mp4"/>
 </video>
 <p class="video-ad-error" id="video-ad-error" hidden>Video could not be loaded. Please try again later.</p>
+<button aria-label="Unmute video" aria-pressed="false" class="video-ad-audio" id="video-ad-audio" type="button">
+<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="video-ad-audio-waves" d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/><path class="video-ad-audio-muted" d="m16 9 5 6m0-6-5 6"/></svg>
+</button>
 <button aria-label="Close video" class="video-ad-close" id="video-ad-close" type="button">×</button>
 </section>
 </div>

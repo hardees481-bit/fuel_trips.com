@@ -406,8 +406,13 @@ body.modal-open{overflow:hidden;}
 .video-ad-dialog video{display:block;width:100%;height:auto;max-height:90vh;object-fit:contain;background:#050505}
 .video-ad-error{margin:0;padding:36px;color:#fff;text-align:center}
 .video-ad-error[hidden]{display:none}
-.video-ad-close{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border:2px solid var(--yellow);border-radius:50%;color:#fff;background:rgba(0,0,0,.78);font-size:30px;line-height:1;cursor:pointer}
-.video-ad-close:hover{background:var(--red);border-color:#fff}
+.video-ad-audio,.video-ad-close{position:absolute;top:12px;z-index:2;width:44px;height:44px;border:2px solid var(--yellow);border-radius:50%;color:#fff;background:rgba(0,0,0,.78);cursor:pointer}
+.video-ad-audio{left:12px;display:grid;place-items:center}
+.video-ad-audio svg{width:22px;height:22px;fill:currentColor}
+.video-ad-audio svg path:not(:first-child){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.video-ad-audio[aria-pressed="false"] .video-ad-audio-waves,.video-ad-audio[aria-pressed="true"] .video-ad-audio-muted{display:none}
+.video-ad-close{right:12px;font-size:30px;line-height:1}
+.video-ad-audio:hover,.video-ad-close:hover{background:var(--red);border-color:#fff}
 @media(max-width:600px){.video-ad-backdrop{padding:10px}.video-ad-dialog{width:100%;max-height:84vh}.video-ad-dialog video{max-height:84vh}}
 
 

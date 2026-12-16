@@ -505,8 +505,13 @@ if (locationMapFrame && locationMap && mapFallback) {
 const videoAdPopup = document.getElementById('video-ad-popup');
 const videoAdPlayer = document.getElementById('video-ad-player');
 const videoAdError = document.getElementById('video-ad-error');
-if (videoAdPopup && videoAdPlayer) {
+const videoAdAudio = document.getElementById('video-ad-audio');
+if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   let popupClosed = false;
+  const updateAudioButton = () => {
+    videoAdAudio.setAttribute('aria-pressed', String(!videoAdPlayer.muted));
+    videoAdAudio.setAttribute('aria-label', videoAdPlayer.muted ? 'Unmute video' : 'Mute video');
+  };
   const openVideoPopup = () => {
     if (popupClosed || videoAdPopup.classList.contains('open')) return;
     videoAdPopup.classList.add('open');
@@ -530,6 +535,11 @@ if (videoAdPopup && videoAdPlayer) {
     openVideoPopup();
   }, { once: true });
   if (videoAdPlayer.readyState >= 2) openVideoPopup();
+  videoAdAudio.addEventListener('click', () => {
+    videoAdPlayer.muted = !videoAdPlayer.muted;
+    updateAudioButton();
+  });
+  updateAudioButton();
   document.getElementById('video-ad-close').addEventListener('click', closeVideoPopup);
   videoAdPopup.addEventListener('click', event => {
     if (event.target === videoAdPopup) closeVideoPopup();
