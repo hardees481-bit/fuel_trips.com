@@ -746,9 +746,9 @@
 <section class="location-section section-wrap" id="location">
 <div class="location-heading"><p class="eyebrow">VISIT US</p></div>
 <div class="address-card"><h2>Fuel Trips <span>481 US Highway 1 S</span></h2><p><strong>Rockingham, NC 28379, USA</strong></p></div>
-<div class="map-frame"><iframe loading="eager" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen src="https://www.google.com/maps?output=embed&amp;q=Fuel+Trips%2C+481+US+Highway+1+S%2C+Rockingham%2C+NC+28379" title="Map to Fuel Trips at 481 US Highway 1 S, Rockingham, NC 28379"></iframe></div>
+<div class="map-frame" id="location-map-frame"><iframe id="location-map" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen src="https://maps.google.com/maps?q=Fuel+Trips+2%2C+481+US+Highway+1+S%2C+Rockingham%2C+NC+28379&amp;output=embed" title="Interactive Google Map for Fuel Trips 2 at 481 US Highway 1 S, Rockingham, NC 28379"></iframe><div class="map-fallback" id="map-fallback" hidden><p>The map is temporarily unavailable.</p><a class="button button-yellow" href="https://www.google.com/maps/search/?api=1&amp;query=Fuel+Trips+2%2C+481+US+Highway+1+S%2C+Rockingham%2C+NC+28379" rel="noopener" target="_blank">OPEN GOOGLE MAPS</a></div></div>
 <p class="location-description">Stop by Fuel Trips in Rockingham for breakfast, lunch or dinner.</p>
-<div class="location-actions"><a class="button button-yellow" href="https://www.google.com/maps/search/?api=1&amp;query=Fuel+Trips%2C+481+US+Highway+1+S%2C+Rockingham%2C+NC+28379" rel="noopener" target="_blank">GET DIRECTIONS</a></div>
+<div class="location-actions"><a class="button button-yellow" href="https://www.google.com/maps/search/?api=1&amp;query=Fuel+Trips+2%2C+481+US+Highway+1+S%2C+Rockingham%2C+NC+28379" rel="noopener" target="_blank">GET DIRECTIONS</a></div>
 </section>
 </main>
 <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><img alt="Fuel Trips logo" src="assets/fuel-trips-logo.png"/><p>Fuel your trip. Enjoy the journey.</p></div>
@@ -795,6 +795,15 @@
     <video class="lightbox-video" controls="" hidden="" id="lightbox-video" playsinline="" preload="none"><source src="assets/burger_making.mp4" type="video/mp4"/></video>
 <button aria-label="Next photo" class="lightbox-arrow lightbox-next" type="button">›</button>
 <p class="lightbox-count" id="lightbox-count"></p>
+</div>
+<div aria-hidden="true" aria-label="Fuel Trips video" aria-modal="true" class="video-ad-backdrop" id="video-ad-popup" role="dialog">
+<section class="video-ad-dialog">
+<video autoplay="" controls="" id="video-ad-player" muted="" playsinline="" preload="auto">
+<source src="assets/fuel-trips-popup.mp4" type="video/mp4"/>
+</video>
+<p class="video-ad-error" id="video-ad-error" hidden>Video could not be loaded. Please try again later.</p>
+<button aria-label="Close video" class="video-ad-close" id="video-ad-close" type="button">×</button>
+</section>
 </div>
 <script src="script.js"></script>
 </body></html>

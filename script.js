@@ -466,3 +466,76 @@ document.getElementById('admin-item-upload').addEventListener('change',async eve
 filterMenuCards();
 (async()=>{await Promise.allSettled([loadDatabaseMenu(),loadDatabaseOffers()]);try{const session=await apiRequest('/auth/session');if(session.authenticated){setAdmin(true, session.username);await refreshAdmin();}}catch(error){console.warn('Admin session unavailable.');}})();
 
+// Keep the directions link available if the cross-origin map cannot load.
+const locationMapFrame = document.getElementById('location-map-frame');
+const locationMap = document.getElementById('location-map');
+const mapFallback = document.getElementById('map-fallback');
+if (locationMapFrame && locationMap && mapFallback) {
+  let mapLoaded = false;
+  const showMapFallback = () => {
+    locationMap.hidden = true;
+    mapFallback.hidden = false;
+  };
+  const mapLoadTimeout = window.setTimeout(() => {
+    if (!mapLoaded) showMapFallback();
+  }, 15000);
+  locationMap.addEventListener('load', () => {
+    try {
+      if (locationMap.contentWindow.location.href === 'about:blank') return;
+    } catch {
+      mapLoaded = true;
+      window.clearTimeout(mapLoadTimeout);
+      mapFallback.hidden = true;
+      locationMap.hidden = false;
+      return;
+    }
+    mapLoaded = true;
+    window.clearTimeout(mapLoadTimeout);
+    mapFallback.hidden = true;
+    locationMap.hidden = false;
+  });
+  locationMap.addEventListener('error', () => {
+    mapLoaded = true;
+    window.clearTimeout(mapLoadTimeout);
+    showMapFallback();
+  }, { once: true });
+}
+
+// Restore the standalone popup video without adding any branding overlay.
+const videoAdPopup = document.getElementById('video-ad-popup');
+const videoAdPlayer = document.getElementById('video-ad-player');
+const videoAdError = document.getElementById('video-ad-error');
+if (videoAdPopup && videoAdPlayer) {
+  let popupClosed = false;
+  const openVideoPopup = () => {
+    if (popupClosed || videoAdPopup.classList.contains('open')) return;
+    videoAdPopup.classList.add('open');
+    videoAdPopup.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const playback = videoAdPlayer.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+  };
+  const closeVideoPopup = () => {
+    popupClosed = true;
+    videoAdPopup.classList.remove('open');
+    videoAdPopup.setAttribute('aria-hidden', 'true');
+    videoAdPlayer.pause();
+    videoAdPlayer.currentTime = 0;
+    document.body.style.overflow = '';
+  };
+  videoAdPlayer.addEventListener('loadeddata', openVideoPopup, { once: true });
+  videoAdPlayer.addEventListener('error', () => {
+    videoAdPlayer.hidden = true;
+    if (videoAdError) videoAdError.hidden = false;
+    openVideoPopup();
+  }, { once: true });
+  if (videoAdPlayer.readyState >= 2) openVideoPopup();
+  document.getElementById('video-ad-close').addEventListener('click', closeVideoPopup);
+  videoAdPopup.addEventListener('click', event => {
+    if (event.target === videoAdPopup) closeVideoPopup();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && videoAdPopup.classList.contains('open')) closeVideoPopup();
+  });
+}
+
