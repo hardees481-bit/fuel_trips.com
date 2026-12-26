@@ -25,9 +25,9 @@
   .holiday-flight { animation-duration: 7s; animation-delay: -2.5s; }
 }
 @keyframes holiday-crossing {
-  from { left: 0%; transform: translate(-100%, 6%); }
-  50%  { left: 50%; transform: translate(-50%, -3%); }
-  to   { left: 100%; transform: translate(0, 6%); }
+  0%, 4% { left:var(--launch); transform:translate(-33%,0); }
+  52% { left:calc(50% + var(--launch) / 2); transform:translate(-16.5%,-12%); }
+  100% { left:100%; transform:translate(0,0); }
 }
 
 /* Seasonal details stay outside the controls and do not intercept clicks. */
@@ -171,3 +171,189 @@ body[data-christmas="on"] .gift-scene {margin:0;background:radial-gradient(ellip
 @media(prefers-reduced-motion:reduce){
   .sleigh-path .holiday-flight {top:0; height:29px}
 }
+
+@font-face{font-family:Montserrat;src:url(montserrat/Montserrat_400Regular.ttf)}
+@font-face{font-family:Montserrat;src:url(montserrat/Montserrat_700Bold.ttf);font-weight:700 1000}
+@font-face{font-family:'Barlow Condensed';src:url(oswald/Oswald_700Bold.ttf);font-weight:600 1000}
+@font-face{font-family:Noel;src:url(playfair-display/PlayfairDisplay_700Bold.ttf);font-weight:700}
+@font-face{font-family:Noel;src:url(playfair-display/PlayfairDisplay_400Regular_Italic.ttf);font-style:italic}
+:root{--pine:#09372d;--red:#c31830;--gold:#ffd179}
+body[data-christmas=on] .site-header{background:#fffaf0;border-bottom:2px solid #c69646;padding-left:4vw}
+body[data-christmas=on] .site-header .navigation,body[data-christmas=on] .site-header .header-actions{margin-top:0}
+.sleigh-path{top:100%;height:78px;z-index:0}
+.sleigh-path .holiday-flight{top:30px;height:39px;animation-duration:36s;animation-delay:-18s;filter:drop-shadow(0 1px 4px #ffda9599)}
+.site-header .order-link,.site-header .login-trigger,.watch-tour{border-radius:40px}
+.site-header .order-link,.watch-tour{background:var(--red);color:white;padding:15px 23px;font:bold 12px Montserrat;letter-spacing:1px;border:none;cursor:pointer}
+.watch-tour{margin-top:25px}
+.site-header .navigation a{color:var(--pine)}
+.site-header .navigation a:hover,.site-header .navigation a:first-child{color:var(--red)}
+#home{display:flex;align-items:center;min-height:max(490px,44vw);background:#091d0d}
+.feast{position:absolute;inset:0;background:none center center/cover no-repeat}
+.greeting{position:relative;z-index:1;text-align:center;margin-left:4%;width:42%;padding:76px 0 54px}
+.salute,.visit b{font:bold clamp(10px,.84vw,16px) Montserrat;letter-spacing:.18em;color:var(--gold)}
+.salute{margin:0 0 1vw}
+.salute:before,.salute:after{content:"✦";margin:0 .8em}
+#home h1{font:700 7.65vw/.99 Noel,Georgia,serif;color:#fff7e5;text-shadow:0 4px 16px #07170788;letter-spacing:-.06em;margin:0}
+#home em{display:block;font:italic 400 .88em/1 Noel,Georgia,serif;letter-spacing:-.055em;color:var(--gold)}
+.tagline{font:500 clamp(15px,1.38vw,26px) Montserrat;color:#fff7eb;margin:2.2vw 0}
+#home .hero-actions{display:flex;justify-content:center;gap:14px}
+#home .button{border-radius:40px;font:bold clamp(11px,.9vw,17px) Montserrat;letter-spacing:1px;padding:0 2vw;min-height:clamp(46px,3.85vw,72px);gap:10px;display:inline-flex;align-items:center;justify-content:center;transition:.25s}
+#home .button span{font:22px Arial}
+#home .button-yellow{background:#d51b32;border:1px solid #ef3e43;color:white}
+#home .button-outline{background:#09201561;color:#fff9ef;border:1px solid #faecd7}
+#home .button:hover,.watch-tour:hover{background:var(--gold);color:#192f22;border-color:var(--gold);transform:translateY(-3px)}
+.visit{display:flex;justify-content:center;text-align:center;align-items:center;background:#fff6e5;border-block:2px solid #e2b468;padding:29px 0}
+.visit>*{width:30%;text-decoration:none;color:var(--pine);font:600 clamp(13px,1.13vw,22px) Montserrat}
+.visit>*+*{border-left:1px solid #d9c6a3}
+.visit b{display:block;color:#ae1226;margin-bottom:9px}
+body[data-christmas=on] .gift-scene,.festive-divider,.inside-section,.site-footer{background:var(--pine)}
+body[data-christmas=on] .gift-scene svg{width:min(93%,540px);margin:auto}
+body,.menu-section{background:#fffbf2}
+.menu-card{border-radius:15px}
+.site-header .holiday-toggle::before{box-sizing:content-box}
+[data-paused=true] .gift-scene *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:no-preference){
+.greeting{animation:unfold .9s ease-out both}
+@keyframes unfold{from{transform:translateY(18px);opacity:0}}
+}
+@media(max-width:1000px) and (min-width:701px){
+.feast{background-position:58%}
+.greeting{margin-left:2%;width:46%}
+}
+@media(max-width:800px){
+.site-header .navigation{background:#fffaf0}
+body[data-christmas=on] .site-header .holiday-toggle{top:50%}
+.site-header .order-link{font-size:10px;padding:12px}
+.sleigh-path .holiday-flight{height:26px;animation-duration:23s;animation-delay:-12s;top:24px}
+}
+@media(max-width:700px){
+#home{display:block;min-height:0;padding-bottom:78vw}
+.feast{top:auto;height:87vw;background-position:90% center;mask-image:linear-gradient(transparent,#000 17%)}
+.greeting{width:100%;padding:68px 0 0;margin:0}
+.salute{font-size:clamp(8px,2.35vw,13px);margin-bottom:8px}
+#home h1{font-size:16vw}
+.tagline{font-size:clamp(13px,3.65vw,21px);margin:21px 0}
+#home .button{min-height:43px;padding:0 5vw;font-size:10px}
+.visit{flex-direction:column;gap:16px;padding:22px 0}
+.visit>*{width:90%}
+.visit>*+*{border:none}
+.visit b{margin-bottom:5px}
+}
+@media(max-width:700px){#home{padding-bottom:84vw}}
+@media(min-width:701px) and (max-width:1000px){#home{min-height:52vw}.feast{background-position:63%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sleigh-path .holiday-flight{height:26px}}
+
+/* Alpine Christmas */
+@font-face{font-family:Carol;src:url(script.woff2)}
+body[data-christmas=on] .site-header{padding-inline:5vw}
+.site-header .navigation{margin-inline:auto}
+.winter-trim:before,.winter-trim:after{display:none}
+.sleigh-path{height:10vw}
+.sleigh-path .holiday-flight{top:5.5vw;height:clamp(27px,2.7vw,50px);animation-delay:-11s}
+#home{min-height:44vw;background:#460006}
+.greeting{margin:0 0 0 9%;width:40%;padding:10vw 0 5vw}
+.salute{font-size:.83vw;letter-spacing:.21em;margin:0 0 1.7vw}
+#home h1{font:400 9vw/.85 Carol,cursive;letter-spacing:0;color:#fff7db;text-shadow:0 3px 14px #400002}
+#home em{font:400 7vw/.86 Carol,cursive;letter-spacing:0;color:#ffdb90;transform:rotate(-5deg);margin:0 0 .6vw}
+.tagline{font-size:1.2vw;margin:1.25vw 0 1.7vw}
+#home .button-yellow{background:linear-gradient(120deg,#ffedb8,#edb75f);color:#540b0a;border-color:#ffe7a4}
+#home .button-outline{background:#43030570;border-color:#ffe7a4}
+#home .button:hover{background:#fff6dc;color:#711222}
+.feast i{position:absolute;width:16px;height:16px;background:#fff4c8;clip-path:polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%);opacity:0}
+.trail{position:relative;overflow:hidden;height:118px;background:linear-gradient(#09372d,#144860 84%,#f6fbff 85%,#fffbf2);pointer-events:none}
+.walker{position:absolute;bottom:13px;width:96px;left:45%;overflow:visible}
+.boots{transform-origin:63px 80px}
+.stride{transform-origin:66px 82px}
+footer.site-footer{background:#d4e9ff;padding:0;margin:0;text-align:center;border:0}
+.alpine{background:#031450 url(alpine.png) center bottom/100% auto no-repeat;min-height:36.5vw;padding:4vw 0 0;position:relative}
+.alpine p{font:700 clamp(10px,.85vw,18px) Montserrat;letter-spacing:.24em;color:#ffdf98;margin:0 0 1.5vw}
+.alpine>div{font:400 6.4vw/1.15 Carol,cursive;color:white;text-shadow:0 3px 13px #033973}
+.alpine nav{display:flex;justify-content:center;gap:2vw;margin-top:1.4vw}
+.site-footer .alpine a{font:bold clamp(12px,1.05vw,20px) Montserrat;color:white;text-shadow:0 2px 4px #00132b;text-decoration:none}
+.site-footer .alpine a:hover{color:#ffda87;text-decoration:underline}
+footer.site-footer small{display:block;color:#143451;background:#e8f3ff;padding:17px;font:600 12px/1.65 Montserrat}
+@media(prefers-reduced-motion:no-preference){
+.feast i{animation:flash 3.9s ease-in-out infinite}
+.walker{animation:trek 40s linear infinite;animation-delay:-9s}
+.boots{animation:walk 1s ease-in-out infinite alternate}
+.boots.other{animation-delay:-1s}
+.stride{animation:step 1s ease-in-out infinite}
+.alpine>div{animation:luster 4s ease-in-out infinite alternate}
+@keyframes luster{to{text-shadow:0 0 12px #ffefc899,0 0 30px #68bcff}}
+@keyframes trek{0%{left:-100px;transform:scaleX(1)}49.99%{left:100%;transform:scaleX(1)}50%{left:100%;transform:scaleX(-1)}100%{left:-100px;transform:scaleX(-1)}}
+@keyframes walk{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+@keyframes step{50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes flash{0%,55%,100%{opacity:0;transform:scale(.15)}76%{opacity:1;transform:scale(1.15)}}
+}
+@media(max-width:1000px){
+.greeting{padding:11vw 0 6vw}
+#home .button{min-height:38px;padding:0 1.6vw;font-size:10px}
+.salute{font-size:9px}
+.tagline{font-size:13px}
+.alpine{min-height:calc(175px + 23vw)}
+.alpine nav{gap:18px}
+}
+@media(max-width:700px){
+#home{background:radial-gradient(ellipse at center,#780b12,#350005);padding-bottom:71vw}
+#home:before{content:"";position:absolute;inset:0 0 auto;height:15vw;background:none top center/100% auto no-repeat;mask-image:linear-gradient(#000 40%,transparent)}
+.feast{height:78vw;background-position:98% center;mask-image:linear-gradient(transparent,#000 18%)}
+.sleigh-path{height:22vw}
+.sleigh-path .holiday-flight{top:9vw;height:7vw;animation-delay:-11s}
+.greeting{margin:0;width:100%;padding:19vw 0 0}
+.salute{font-size:2.3vw;margin-bottom:4vw}
+#home h1{font-size:19vw}
+#home em{font-size:15vw;margin-bottom:1vw}
+.tagline{margin:3vw 0 4vw;font-size:3.5vw}
+#home .button{padding:0 4vw;min-height:42px}
+.alpine{padding-top:32px;min-height:calc(152px + 40vw);background-size:121% auto}
+.alpine p{margin-bottom:17px;font-size:9px}
+.alpine>div{font-size:12vw}
+.alpine nav{gap:3vw;margin-top:12px}
+.site-footer .alpine a{font-size:11px}
+footer.site-footer small{font-size:10px}
+.walker{width:86px;animation-duration:23s;animation-delay:-5s}
+}
+@media(max-width:700px){
+ #home:before{background-size:196% auto;background-position:top left;height:23vw}
+ .sleigh-path .holiday-flight{top:11vw}
+ .greeting{padding-top:22vw}
+ .alpine{background:linear-gradient(#031450 0%,transparent 25%) center bottom/100% 44vw no-repeat,#031450 url(alpine.png) center bottom/121% auto no-repeat}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .alpine{background:linear-gradient(#031450 0%,transparent 22%) center bottom/100% 36.5vw no-repeat,#031450 url(alpine.png) center bottom/100% auto no-repeat}
+}
+
+/* The video remains unobstructed on the right and below the mobile headline. */
+#home{background:#041e18;min-height:43vw}
+#home::before{display:none}
+#home .feast{inset:0;background:none;height:auto;mask-image:none}
+#home .hero-video{inset:0 0 0 auto;width:76%;height:100%;filter:none;object-fit:cover;object-position:center}
+.feast:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#031f19 24%,#05251ff5 29%,#041f19be 38%,transparent 60%),linear-gradient(#10080055,transparent 35%)}
+.feast i{z-index:2}
+.garland{position:absolute;inset:0 0 auto;height:17vw;background:url(garland.png) center top/100% auto no-repeat;pointer-events:none;z-index:2}
+#home .greeting{width:41%;margin:0 0 0 3%;padding:11vw 0 4.5vw}
+#home .salute{font:400 5.2vw/1.1 Carol,cursive;letter-spacing:0;color:#ffda8a;margin:0 0 0.65vw;transform:rotate(-4deg)}
+#home .salute:before,#home .salute:after{font:400 1.4vw Montserrat;vertical-align:middle}
+#home h1{font:700 8.45vw/1.1 'Barlow Condensed',sans-serif;letter-spacing:-.045em;color:#fff6db;text-shadow:0 4px 12px #09171055;white-space:nowrap}
+#home .tagline{margin:1.65vw 0 2vw;color:#fff}
+#home .button-yellow{background:#c91b2b;color:white;border:1px solid #f24a4a}
+#home .button-outline{background:#02261b69}
+#home .button:hover{background:#ffdc97;color:#290f05}
+@media(max-width:700px){
+ #home{padding-bottom:67vw}
+ #home .hero-video{inset:auto 0 0;width:100%;height:72vw}
+ .feast:after{background:linear-gradient(to top,transparent 47vw,#041e18 72vw)}
+ #home .greeting{margin:0;width:100%;padding:22vw 0 0}
+ #home .salute{font-size:11vw;margin-bottom:1vw}
+ #home .salute:before,#home .salute:after{font-size:3vw}
+ #home h1{font-size:17.5vw}
+ #home .tagline{margin:4vw 0 5vw}
+}
+
+.sleigh-path .holiday-flight {
+  left:var(--launch);
+  transform:translateX(-33%);
+  animation-delay:0s;
+  filter:drop-shadow(0 1px 2px #230d08) drop-shadow(0 0 3px #ffe7b7aa);
+}
+@media(min-width:701px){.sleigh-path{height:12vw}.sleigh-path .holiday-flight{top:7.3vw}}
