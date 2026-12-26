@@ -52,7 +52,7 @@
   for (let i=0;i<24;i++){
     const spark=document.createElement('i');
     spark.style.cssText='left:'+((i*37.6)%100)+'%;top:'+(i<16?3+(i*7)%9:22+(i*31)%70)+'%;animation-delay:-'+i*.43+'s';
-    sky.append(spark);
+    sky?.append(spark);
   }
   page.insertAdjacentHTML('beforeend', `
     <div class="winter-air" aria-hidden="true"></div>

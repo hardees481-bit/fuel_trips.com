@@ -52,24 +52,18 @@ viewMoreButton?.addEventListener('click', () => { menuExpanded = !menuExpanded; 
 // The welcome hero starts directly with the burger-making video (no opening photo/modal).
 const heroVideo = document.querySelector('.hero-video');
 if (heroVideo) {
-  let heroPlayAttempted = false;
-  const startHeroVideo = () => {
-    if (heroPlayAttempted) return;
-    heroPlayAttempted = true;
-    heroVideo.muted = true;
-    const playback = heroVideo.play();
-    if (playback && typeof playback.catch === 'function') {
-      playback.catch(() => {
-        heroPlayAttempted = false;
-      });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function syncHero() {
+    if (document.hidden || reduced.matches) {
+      heroVideo.pause();
+      return;
     }
-  };
-  heroVideo.addEventListener('canplay', startHeroVideo, { once: true });
-  heroVideo.addEventListener('loadeddata', startHeroVideo, { once: true });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && heroVideo.paused) startHeroVideo();
-  }, { once: false });
-  if (heroVideo.readyState >= 2) startHeroVideo();
+    heroVideo.muted = true;
+    heroVideo.play().catch(() => { /* The poster remains visible if autoplay is blocked. */ });
+  }
+  reduced.addEventListener('change', syncHero);
+  document.addEventListener('visibilitychange', syncHero);
+  syncHero();
 }
 
 // Unified gallery viewer: burger video is item 1, followed by the existing photos.
@@ -507,13 +501,12 @@ const videoAdPlayer = document.getElementById('video-ad-player');
 const videoAdError = document.getElementById('video-ad-error');
 const videoAdAudio = document.getElementById('video-ad-audio');
 if (videoAdPopup && videoAdPlayer && videoAdAudio) {
-  let popupClosed = false;
   const updateAudioButton = () => {
     videoAdAudio.setAttribute('aria-pressed', String(!videoAdPlayer.muted));
     videoAdAudio.setAttribute('aria-label', videoAdPlayer.muted ? 'Unmute video' : 'Mute video');
   };
   const openVideoPopup = () => {
-    if (popupClosed || videoAdPopup.classList.contains('open')) return;
+    if (videoAdPopup.classList.contains('open')) return;
     videoAdPopup.classList.add('open');
     videoAdPopup.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -521,20 +514,17 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     if (playback && typeof playback.catch === 'function') playback.catch(() => {});
   };
   const closeVideoPopup = () => {
-    popupClosed = true;
     videoAdPopup.classList.remove('open');
     videoAdPopup.setAttribute('aria-hidden', 'true');
     videoAdPlayer.pause();
     videoAdPlayer.currentTime = 0;
     document.body.style.overflow = '';
   };
-  videoAdPlayer.addEventListener('loadeddata', openVideoPopup, { once: true });
+  document.querySelector(".watch-tour").addEventListener("click", openVideoPopup);
   videoAdPlayer.addEventListener('error', () => {
     videoAdPlayer.hidden = true;
     if (videoAdError) videoAdError.hidden = false;
-    openVideoPopup();
   }, { once: true });
-  if (videoAdPlayer.readyState >= 2) openVideoPopup();
   videoAdAudio.addEventListener('click', () => {
     videoAdPlayer.muted = !videoAdPlayer.muted;
     updateAudioButton();
@@ -548,4 +538,5 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     if (event.key === 'Escape' && videoAdPopup.classList.contains('open')) closeVideoPopup();
   });
 }
+
 
