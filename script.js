@@ -52,18 +52,24 @@ viewMoreButton?.addEventListener('click', () => { menuExpanded = !menuExpanded; 
 // The welcome hero starts directly with the burger-making video (no opening photo/modal).
 const heroVideo = document.querySelector('.hero-video');
 if (heroVideo) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  function syncHero() {
-    if (document.hidden || reduced.matches) {
-      heroVideo.pause();
-      return;
-    }
+  let heroPlayAttempted = false;
+  const startHeroVideo = () => {
+    if (heroPlayAttempted) return;
+    heroPlayAttempted = true;
     heroVideo.muted = true;
-    heroVideo.play().catch(() => { /* The poster remains visible if autoplay is blocked. */ });
-  }
-  reduced.addEventListener('change', syncHero);
-  document.addEventListener('visibilitychange', syncHero);
-  syncHero();
+    const playback = heroVideo.play();
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch(() => {
+        heroPlayAttempted = false;
+      });
+    }
+  };
+  heroVideo.addEventListener('canplay', startHeroVideo, { once: true });
+  heroVideo.addEventListener('loadeddata', startHeroVideo, { once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && heroVideo.paused) startHeroVideo();
+  }, { once: false });
+  if (heroVideo.readyState >= 2) startHeroVideo();
 }
 
 // Unified gallery viewer: burger video is item 1, followed by the existing photos.
@@ -501,12 +507,13 @@ const videoAdPlayer = document.getElementById('video-ad-player');
 const videoAdError = document.getElementById('video-ad-error');
 const videoAdAudio = document.getElementById('video-ad-audio');
 if (videoAdPopup && videoAdPlayer && videoAdAudio) {
+  let popupClosed = false;
   const updateAudioButton = () => {
     videoAdAudio.setAttribute('aria-pressed', String(!videoAdPlayer.muted));
     videoAdAudio.setAttribute('aria-label', videoAdPlayer.muted ? 'Unmute video' : 'Mute video');
   };
   const openVideoPopup = () => {
-    if (videoAdPopup.classList.contains('open')) return;
+    if (popupClosed || videoAdPopup.classList.contains('open')) return;
     videoAdPopup.classList.add('open');
     videoAdPopup.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -514,17 +521,20 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     if (playback && typeof playback.catch === 'function') playback.catch(() => {});
   };
   const closeVideoPopup = () => {
+    popupClosed = true;
     videoAdPopup.classList.remove('open');
     videoAdPopup.setAttribute('aria-hidden', 'true');
     videoAdPlayer.pause();
     videoAdPlayer.currentTime = 0;
     document.body.style.overflow = '';
   };
-  document.querySelector(".watch-tour").addEventListener("click", openVideoPopup);
+  videoAdPlayer.addEventListener('loadeddata', openVideoPopup, { once: true });
   videoAdPlayer.addEventListener('error', () => {
     videoAdPlayer.hidden = true;
     if (videoAdError) videoAdError.hidden = false;
+    openVideoPopup();
   }, { once: true });
+  if (videoAdPlayer.readyState >= 2) openVideoPopup();
   videoAdAudio.addEventListener('click', () => {
     videoAdPlayer.muted = !videoAdPlayer.muted;
     updateAudioButton();
@@ -540,3 +550,227 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
 }
 
 
+// Midnight in Rockingham, North Carolina (Eastern Standard Time).
+;(() => {
+  const target = Date.parse('2027-01-01T00:00:00-05:00');
+  const end = Date.parse('2027-01-08T00:00:00-05:00');
+  if (Date.now() >= end) return;
+  const removeCelebration = installCelebration();
+  const banner = document.createElement('section');
+  banner.className = 'ny';
+  banner.setAttribute('aria-label', 'New Year in Rockingham, North Carolina, Eastern time');
+  banner.innerHTML = '<canvas aria-hidden="true"></canvas>'+
+    '<div class="ny-title" role="status"><small>Countdown to</small><strong>2027</strong></div>'+
+    '<div class="ny-clock" role="timer">'+['Days','Hours','Minutes','Seconds'].map(
+      unit => '<div><b></b><small>'+unit+'</small></div>').join('')+'</div>';
+  const hero = document.querySelector('.hero');
+  hero.before(banner);
+  hero.removeAttribute('id');
+  banner.id = 'home';
+  const clock = banner.querySelector('.ny-clock');
+  const numbers = [...clock.querySelectorAll('b')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer, midnight, expired = false;
+  function refresh() {
+    clearTimeout(timer);
+    if (expired) return;
+    const now = Date.now();
+    if (now >= end) {
+      expired = true;
+      removeCelebration();
+      banner.remove();
+      hero.id = 'home';
+      cleanup();
+      return;
+    }
+    const seconds = Math.ceil((target-now)/1000);
+    if (seconds <= 0) {
+      if (!clock.hidden) {
+        clock.hidden = true;
+        banner.querySelector('small').textContent = 'Happy New Year';
+        midnight = performance.now();
+      }
+      timer = setTimeout(refresh, end-now);
+      return;
+    }
+    const values = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+    numbers.forEach((el,i) => {
+      const value = String(values[i]).padStart(2,'0');
+      if (el.textContent === value) return;
+      if (el.textContent && !reduced.matches) el.animate?.([{opacity:.55,transform:'translateY(-3px)'},{opacity:1,transform:'none'}],260);
+      el.textContent = value;
+    });
+    timer = setTimeout(refresh,(target-now-1)%1000+1);
+  }
+
+  const canvas = banner.querySelector('canvas');
+  const ctx = canvas.getContext('2d',{willReadFrequently:true});
+  let w,h,frame,last=-100,visible=true;
+  const sparks = Array.from({length:350},()=>[Math.random(),Math.random(),Math.random()]);
+  function firework(x,y,r,age) {
+    if(age>1) return;
+    const spread = 1-Math.pow(1-age,3);
+    ctx.save();
+    ctx.translate(x,y);
+    for(let i=0;i<105;i++){
+      const angle=i*2.4, scale=.48+.52*((i*71)%103)/103;
+      const dx=Math.cos(angle)*r*scale,dy=Math.sin(angle)*r*scale;
+      const fall=r*age*age*.39;
+      const px=dx*spread,py=dy*spread+fall;
+      const tail=.38*(1-age)+.025;
+      ctx.globalAlpha=Math.min(1,age*18,(1-age)*1.7)*(.6+.4*Math.sin(i+age*14));
+      ctx.strokeStyle=i%3?'#ffb449':'#fff5c3';
+      ctx.lineWidth=i%4?.85:1.5;
+      ctx.beginPath();
+      ctx.moveTo(px-dx*tail,py-dy*tail-fall*.3);
+      ctx.quadraticCurveTo(px-dx*tail*.35,py-dy*tail*.35-fall*.23,px,py);
+      ctx.stroke();
+      ctx.fillStyle='#fff5c3';
+      ctx.fillRect(px-1,py-1,2,2);
+    }
+    ctx.restore();
+  }
+  function draw(t) {
+    ctx.clearRect(0,0,w,h);
+    const mobile=w<=760;
+    const finale=midnight!==undefined && !reduced.matches && performance.now()-midnight<6500;
+    for(let side=0;side<2;side++){
+      ctx.save();
+      if(side){ctx.translate(w,0);ctx.scale(-1,1)}
+      const reach=mobile?w*.38:w*.32;
+      const radius=Math.min(h*.53,w*(mobile?.154:.09));
+      firework(w*(mobile?.145:.115),h*(mobile?.28:.41),radius,((t+side*1.57+.95)%4.2)/3.4);
+      firework(w*.032,h*.62,radius*.56,((t+side*.87+2.5)%3.5)/2.9);
+      if(finale) firework(w*(mobile?.22:.24),h*.36,radius*.8,((t+side*.6)%1.45)/1.45);
+      for(let i=0;i<24;i++){
+        const k=i/23;
+        ctx.strokeStyle='rgba(245,179,75,'+(i===12?.95:.12+.17*k)+')';
+        ctx.lineWidth=i===12?1.6:.55;
+        ctx.beginPath();
+        ctx.moveTo(0,h*(.56+.38*k));
+        ctx.bezierCurveTo(reach*.35,h*(1.22-.35*k),reach*.63,h*(.74+.28*k+.06*Math.sin(t+k)),reach,h*1.05);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for(const [a,b,c] of sparks){
+      const x=a*w, y=((b+1-(t*.025*c)%1)%1)*h;
+      const edge=Math.min(a,1-a);
+      const size=c*c*2+.5;
+      ctx.globalAlpha=(.5+.48*Math.sin(80*b+t*2))*(edge<(mobile?.17:.2)?1:.18);
+      ctx.fillStyle='#ffda84';
+      ctx.fillRect(x,y,size,size);
+      if(c>.94){ctx.fillRect(x-3,y+.6,8,.8);ctx.fillRect(x+.6,y-3,.8,8)}
+    }
+    ctx.globalAlpha=1;
+  }
+  function animate(ms){
+    if(ms-last>=32){draw(ms/1000);last=ms}
+    frame=requestAnimationFrame(animate);
+  }
+  function resize(){
+    cancelAnimationFrame(frame);
+    if(!ctx || !visible || document.hidden || expired) return;
+    w=banner.clientWidth;h=banner.clientHeight;
+    const d=Math.min(devicePixelRatio||1,2);
+    canvas.width=w*d;canvas.height=h*d;
+    ctx.setTransform(d,0,0,d,0,0);
+    draw(reduced.matches?0:performance.now()/1000);
+    if(!reduced.matches) frame=requestAnimationFrame(animate);
+  }
+  const size=new ResizeObserver(resize);
+  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resize()});
+  function resume(){refresh();resize()}
+  function cleanup(){
+    size.disconnect();view.disconnect();cancelAnimationFrame(frame);
+    reduced.removeEventListener('change',resize);
+    document.removeEventListener('visibilitychange',resume);
+    window.removeEventListener('pageshow',resume);
+  }
+  size.observe(banner);view.observe(banner);
+  reduced.addEventListener('change',resize);
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('pageshow',resume);
+  refresh();
+})();
+// Each ornament is clipped to its own section and sits outside the controls.
+function installCelebration() {
+  const sections = [...document.querySelectorAll('.site-header,.hero,.timings-strip,.menu-section,.inside-section,.location-section,.site-footer')];
+  const layers = sections.map(section=>{
+    const layer=document.createElement('div');
+    layer.className='gala';
+    layer.setAttribute('aria-hidden','true');
+    if(section.matches('.timings-strip')) section.prepend(layer); else section.append(layer);
+    return layer;
+  });
+  const observer=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('in-view',e.isIntersecting)),{rootMargin:'80px'});
+  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  function render(layer,index){
+    const host=layer.parentElement;
+    const w=document.documentElement.clientWidth,h=host.clientHeight;
+    const key=w+'-'+h;
+    if(layer.dataset.size===key)return;
+    layer.dataset.size=key;
+    layer.style.left=-host.getBoundingClientRect().left+'px';
+    layer.style.width=w+'px';
+    const phone=w<760, gold='url(#foil'+index+')', light=index===0||index===3||index===5;
+    const ink=light?'#be7815':'#ffe09b';
+    const margin=index===4?host.firstElementChild.getBoundingClientRect().left+parseFloat(getComputedStyle(host.firstElementChild).paddingLeft):
+      host.getBoundingClientRect().left+parseFloat(getComputedStyle(host).paddingLeft);
+    const edge=Math.max(12,margin-4);
+    let seed=913+index;
+    const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+    const star=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/10})"><path class="glint" style="animation-delay:-${rand()*4}s" fill="${ink}" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13Z"/></g>`;
+    const bloom=(x,y,r,delay)=>`<g transform="translate(${x} ${y}) scale(${r/100})"><g class="bloom" style="animation-delay:-${delay}s">${repeat(52,i=>{
+      const d=48+rand()*46;
+      return `<g transform="rotate(${i*360/52})"><path d="M0 14 Q-2 45 0 ${d-7} Q3 42 0 14" fill="${i%2?gold:ink}"/><circle cy="${d}" r="${1+rand()*1.7}" fill="${ink}"/></g>`;
+    })}</g>${star(0,0,13)}</g>`;
+    const curl=(x,y,s,angle)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})"><g class="curl">
+      <path fill="#a56011" d="M-13 20Q-26 28 12 45L14 32Q-9 27 -9 13ZM-12 61Q-21 69 10 85L12 73Q-8 68 -7 56Z"/>
+      <path fill="${gold}" d="M3 0Q-18 8 -14 25Q-12 19 10 8ZM13 31C21 40 -18 47 -13 65C-11 58 24 52 13 31ZM12 73Q14 80 -7 94L0 106Q19 86 12 73Z"/></g></g>`;
+    const wave=(length,height)=>`<g transform="translate(0 ${h}) scale(${length/400} ${-height/100})">${repeat(13,i=>`<path d="M-2 ${95-i*5} C100 ${-48+i*6} 195 ${65-i*4} 400 -2" fill="none" stroke="${gold}" stroke-width="${i===3?5:1}" opacity="${i===3?1:.6}"/>`)}<path class="shine" d="M0 80 C100 -30 195 53 400 -2" fill="none" stroke="#fff6cb" stroke-width="2.5"/></g>`;
+    const dial=`<g transform="translate(${w-(phone?61:Math.min(175,w*.14))} ${phone?58:152}) scale(${phone?.43:Math.min(1,w/1300)})">
+      <circle r="102" fill="#1c0c06" fill-opacity=".43" stroke="${gold}" stroke-width="3"/><circle r="95" stroke="${gold}" fill="none"/>
+      ${repeat(60,i=>`<path transform="rotate(${i*6})" d="M0 -89v${i%5?5:11}" stroke="${ink}" stroke-width="${i%5?1:3}"/>`)}
+      ${repeat(12,i=>`<text font-family="Georgia,serif" font-size="16" fill="#ffedbf" text-anchor="middle" x="${65*Math.sin(i*Math.PI/6)}" y="${5-65*Math.cos(i*Math.PI/6)}">${'XII I II III IV V VI VII VIII IX X XI'.split(' ')[i]}</text>`)}
+      <path fill="${gold}" d="M0 5L-4 -37L0 -48L4 -37Z M0 5L-34 -57L-38 -66L-29 -58Z"/>
+      <path class="second-hand" d="M0 15V-77" stroke="#fff1bd" stroke-width="1.5"/><circle r="5" fill="${gold}"/>${star(72,-71,15)}${star(-90,44,11)}</g>`;
+    let art='';
+    for(let side=0;side<2;side++){
+      art+=`<g transform="translate(${side?w:0} 0) scale(${side?-1:1} 1)">`;
+      const space=index===1?(phone?16:w*.057):edge;
+      const count=Math.ceil(h/(phone?46:27));
+      art+=repeat(count,i=>{
+        const x=space*(.08+.8*rand()), y=h*(i+rand())/count;
+        return i%4===0?star(x,y,Math.min(space*.32,5+rand()*9)):`<circle cx="${x}" cy="${y}" r="${.8+rand()*1.9}" fill="${ink}"/>`;
+      });
+      if(index===0){
+        if(!phone)art+=bloom(0,h*.55,Math.min(edge,64),1.8+side);
+        art+=wave(Math.min(w*.24,320),phone?10:19);
+      }else if(index===1){
+        art+=wave(w*(side?.55:.4),phone?47:115);
+        if(!side)art+=curl(phone?22:48,-13,phone?.72:1.15,-18)+bloom(phone?82:162,phone?48:59,phone?42:68,2);
+        else if(!phone)art+=bloom(60,h*.66,88,1.2);
+      }else if(index===2){
+        if(!phone)art+=bloom(w*.098,h*.5,Math.min(h*.52,w*.085),1.6+side);
+        art+=wave(w*.3,phone?17:50);
+      }else{
+        const radius=Math.min(115,space*.66);
+        const steps=Math.ceil(h/720);
+        art+=repeat(steps,i=>{
+          const y=(i+(side?.48:.25))*h/steps;
+          return bloom(space*(i%2?.58:.38),y,radius*(i%2?.54:1),1.4+rand()*2)+curl(space*.48,y+radius*1.24,Math.min(space/68,1)*.87,side?16:-15);
+        });
+        if(phone||space<85)art+=bloom(index===6?10:38,20,index===6?23:40,2+side);
+        art+=wave(Math.min(w*.37,450),Math.min(110,space*.72,phone?25:95));
+      }
+      art+='</g>';
+    }
+    if(index===1)art+=dial;
+    layer.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="foil${index}" x2="100%" y2="30%">${['#af6312','#ffcf60','#fff3bc','#d79026','#ffe9a6','#a96314'].map((c,i)=>`<stop offset="${i*20}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>${art}</svg>`;
+  }
+  const sizing=new ResizeObserver(()=>layers.forEach(render));
+  sections.forEach(s=>sizing.observe(s));
+  layers.forEach(l=>observer.observe(l));
+  return ()=>{sizing.disconnect();observer.disconnect();layers.forEach(l=>l.remove())};
+}
