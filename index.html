@@ -11,10 +11,9 @@
 <meta property="og:description" content="Visit Fuel Trips at 481 US Highway 1 S, Rockingham, NC 28379."/>
 <meta property="og:image" content="assets/fuel-trips-logo.png"/>
 <link rel="icon" type="image/png" href="assets/fuel-trips-logo.png"/>
-<link href="styles.css?v=holiday-3" rel="stylesheet"/>
-<link href="assets/festive.css?v=holiday-3" rel="stylesheet"/>
+<link href="styles.css?v=ny27h" rel="stylesheet"/>
 </head>
-<body data-christmas="on">
+<body>
 <header class="site-header">
 <a aria-label="Fuel Trips home" class="brand" href="#home"><img alt="Fuel Trips logo" src="assets/fuel-trips-logo.png"/></a>
 <nav aria-label="Main navigation" class="navigation" id="main-navigation">
@@ -28,23 +27,20 @@
 </header>
 <main>
 <section class="hero" id="home">
-<div class="feast" aria-hidden="true">
-<video class="hero-video" loop muted playsinline preload="metadata" poster="assets/burger-poster.jpg">
+<div aria-hidden="true" class="hero-slideshow">
+<video autoplay="" class="hero-video" loop="" muted="" playsinline="" preload="auto" poster="assets/burger-poster.jpg" webkit-playsinline="">
 <source src="assets/burger_making.mp4" type="video/mp4"/>
-<source src="assets/burger.webm" type="video/webm"/>
-</video></div>
-<div class="garland" aria-hidden="true"></div>
-<div class="greeting">
-<p class="salute">Merry Christmas</p>
-<h1>FUEL TRIPS</h1>
-<p class="tagline">Fuel your trip. Enjoy the journey.</p>
-<div class="hero-actions"><a class="button button-yellow" href="#menu">VIEW MENU <span aria-hidden="true">→</span></a><a class="button button-outline" href="#location"><svg width="17" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg> FIND US</a></div>
+</video>
+</div>
+<div class="hero-content">
+<p class="eyebrow hero-welcome"><span class="welcome-small">WELCOME TO</span> <span class="welcome-brand">FUEL TRIPS</span></p><h2 class="hero-slogan">FUEL YOUR TRIP.<br/><span>ENJOY THE JOURNEY.</span></h2>
+<p class="intro">Visit Fuel Trips at 481 US Highway 1 S in Rockingham, North Carolina.</p>
+<div class="hero-actions"><a class="button button-yellow" href="#menu">VIEW MENU</a><a class="button button-outline" href="#location">FIND US</a></div>
 </div>
 </section>
-<section class="visit" aria-label="Plan your visit">
-<div><b>STORE HOURS</b>Daily · 5:30 AM – 10:00 PM</div>
-<div><b>BREAKFAST</b>Served until about 10:30 AM</div>
-<a href="#location"><b>ROCKINGHAM, NC</b>481 US Highway 1 S</a>
+<section aria-labelledby="timings-title" class="timings-strip">
+<div class="timings-title-card"><p class="eyebrow">PLAN YOUR VISIT</p><h2 id="timings-title">TIMINGS</h2><span aria-hidden="true" class="timing-clock">◷</span></div>
+<div class="timings-details"><strong>Monday – Sunday</strong><span>5:30 AM – 10:00 PM</span><small>Breakfast served until approximately <b>10:30 AM</b>.</small></div>
 </section>
 <section class="menu-section section-wrap" id="menu">
 <article aria-label="Explore menu and offers" class="offers-card" id="offers" role="button" tabindex="0"><div><p class="eyebrow">SPECIALS &amp; SAVINGS</p><h3>GOOD DEALS. GREAT TASTE.</h3><p>Tap to explore the menu and available offers.</p></div><span class="offers-mark">OFFERS <span aria-hidden="true">↘</span></span></article>
@@ -755,13 +751,10 @@
 <div class="location-actions"><a class="button button-yellow" href="https://www.google.com/maps/search/?api=1&amp;query=Fuel+Trips+2%2C+481+US+Highway+1+S%2C+Rockingham%2C+NC+28379" rel="noopener" target="_blank">GET DIRECTIONS</a></div>
 </section>
 </main>
-<footer class="site-footer">
-<div class="alpine">
-<p>FROM ALL OF US AT FUEL TRIPS</p>
-<div>Merry Christmas</div>
-<nav aria-label="Footer"><a href="#home">Home</a><a href="#menu">Menu</a><a href="#offers">Offers</a><a href="#location">Location</a><a href="#login" data-open-login>Login</a></nav>
-</div>
-<small>© 2026 Fuel Trips &nbsp; · &nbsp; 481 US Hwy 1 S, Rockingham, NC 28379, USA</small></footer>
+<footer class="site-footer"><div class="footer-main"><div class="footer-brand"><img alt="Fuel Trips logo" src="assets/fuel-trips-logo.png"/><p>Fuel your trip. Enjoy the journey.</p></div>
+<div class="footer-column"><h3>COMPANY</h3><a href="#home">About Us</a><a href="#location">Location</a><a href="#location">Contact</a></div>
+<div class="footer-column"><h3>QUICK LINKS</h3><a href="#menu">Menu</a><a href="#offers">Offers</a><a href="#location">Location</a><a data-open-login="" href="#login">Login</a></div>
+</div><small>© 2026 Fuel Trips 481 US Hwy 1 S, Rockingham, NC 28379, USA</small></footer>
 <div aria-hidden="true" class="modal-backdrop admin-dashboard-backdrop" id="admin-dashboard">
 <section aria-labelledby="admin-dashboard-title" aria-modal="true" class="admin-dashboard-panel" role="dialog">
 <header class="admin-dashboard-header"><div class="admin-dashboard-brand"><img class="admin-brand-logo" src="assets/fuel-trips-logo.png" alt="Fuel Trips logo"/><p class="eyebrow">FUEL TRIPS CONTROL CENTER</p><h2 id="admin-dashboard-title">Welcome <span id="admin-dashboard-name">Admin</span>!!</h2></div><button aria-label="Close admin portal" class="modal-close" id="admin-dashboard-close" type="button">×</button></header>
@@ -805,7 +798,7 @@
 </div>
 <div aria-hidden="true" aria-label="Fuel Trips video" aria-modal="true" class="video-ad-backdrop" id="video-ad-popup" role="dialog">
 <section class="video-ad-dialog">
-<video id="video-ad-player" muted="" playsinline="" preload="none">
+<video id="video-ad-player" autoplay muted playsinline preload="auto">
 <source src="assets/fuel-trips-popup.mp4" type="video/mp4"/>
 </video>
 <p class="video-ad-error" id="video-ad-error" hidden>Video could not be loaded. Please try again later.</p>
@@ -815,6 +808,5 @@
 <button aria-label="Close video" class="video-ad-close" id="video-ad-close" type="button">×</button>
 </section>
 </div>
-<script src="script.js?v=holiday-3"></script>
-<script src="assets/festive.js?v=holiday-3"></script>
+<script src="script.js?v=ny27h"></script>
 </body></html>

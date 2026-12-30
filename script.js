@@ -559,18 +559,15 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   const banner = document.createElement('section');
   banner.className = 'ny';
   banner.setAttribute('aria-label', 'New Year in Rockingham, North Carolina, Eastern time');
-  banner.innerHTML = '<canvas aria-hidden="true"></canvas>'+
+  banner.innerHTML = 
     '<div class="ny-title" role="status"><small>Countdown to</small><strong>2027</strong></div>'+
     '<div class="ny-clock" role="timer">'+['Days','Hours','Minutes','Seconds'].map(
       unit => '<div><b></b><small>'+unit+'</small></div>').join('')+'</div>';
-  const hero = document.querySelector('.hero');
-  hero.before(banner);
-  hero.removeAttribute('id');
-  banner.id = 'home';
+  document.querySelector('.site-header .brand').after(banner);
   const clock = banner.querySelector('.ny-clock');
   const numbers = [...clock.querySelectorAll('b')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let timer, midnight, expired = false;
+  let timer, expired = false;
   function refresh() {
     clearTimeout(timer);
     if (expired) return;
@@ -579,7 +576,7 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
       expired = true;
       removeCelebration();
       banner.remove();
-      hero.id = 'home';
+
       cleanup();
       return;
     }
@@ -588,7 +585,7 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
       if (!clock.hidden) {
         clock.hidden = true;
         banner.querySelector('small').textContent = 'Happy New Year';
-        midnight = performance.now();
+        banner.classList.add('midnight');
       }
       timer = setTimeout(refresh, end-now);
       return;
@@ -603,94 +600,12 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     timer = setTimeout(refresh,(target-now-1)%1000+1);
   }
 
-  const canvas = banner.querySelector('canvas');
-  const ctx = canvas.getContext('2d',{willReadFrequently:true});
-  let w,h,frame,last=-100,visible=true;
-  const sparks = Array.from({length:350},()=>[Math.random(),Math.random(),Math.random()]);
-  function firework(x,y,r,age) {
-    if(age>1) return;
-    const spread = 1-Math.pow(1-age,3);
-    ctx.save();
-    ctx.translate(x,y);
-    for(let i=0;i<105;i++){
-      const angle=i*2.4, scale=.48+.52*((i*71)%103)/103;
-      const dx=Math.cos(angle)*r*scale,dy=Math.sin(angle)*r*scale;
-      const fall=r*age*age*.39;
-      const px=dx*spread,py=dy*spread+fall;
-      const tail=.38*(1-age)+.025;
-      ctx.globalAlpha=Math.min(1,age*18,(1-age)*1.7)*(.6+.4*Math.sin(i+age*14));
-      ctx.strokeStyle=i%3?'#ffb449':'#fff5c3';
-      ctx.lineWidth=i%4?.85:1.5;
-      ctx.beginPath();
-      ctx.moveTo(px-dx*tail,py-dy*tail-fall*.3);
-      ctx.quadraticCurveTo(px-dx*tail*.35,py-dy*tail*.35-fall*.23,px,py);
-      ctx.stroke();
-      ctx.fillStyle='#fff5c3';
-      ctx.fillRect(px-1,py-1,2,2);
-    }
-    ctx.restore();
-  }
-  function draw(t) {
-    ctx.clearRect(0,0,w,h);
-    const mobile=w<=760;
-    const finale=midnight!==undefined && !reduced.matches && performance.now()-midnight<6500;
-    for(let side=0;side<2;side++){
-      ctx.save();
-      if(side){ctx.translate(w,0);ctx.scale(-1,1)}
-      const reach=mobile?w*.38:w*.32;
-      const radius=Math.min(h*.53,w*(mobile?.154:.09));
-      firework(w*(mobile?.145:.115),h*(mobile?.28:.41),radius,((t+side*1.57+.95)%4.2)/3.4);
-      firework(w*.032,h*.62,radius*.56,((t+side*.87+2.5)%3.5)/2.9);
-      if(finale) firework(w*(mobile?.22:.24),h*.36,radius*.8,((t+side*.6)%1.45)/1.45);
-      for(let i=0;i<24;i++){
-        const k=i/23;
-        ctx.strokeStyle='rgba(245,179,75,'+(i===12?.95:.12+.17*k)+')';
-        ctx.lineWidth=i===12?1.6:.55;
-        ctx.beginPath();
-        ctx.moveTo(0,h*(.56+.38*k));
-        ctx.bezierCurveTo(reach*.35,h*(1.22-.35*k),reach*.63,h*(.74+.28*k+.06*Math.sin(t+k)),reach,h*1.05);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    for(const [a,b,c] of sparks){
-      const x=a*w, y=((b+1-(t*.025*c)%1)%1)*h;
-      const edge=Math.min(a,1-a);
-      const size=c*c*2+.5;
-      ctx.globalAlpha=(.5+.48*Math.sin(80*b+t*2))*(edge<(mobile?.17:.2)?1:.18);
-      ctx.fillStyle='#ffda84';
-      ctx.fillRect(x,y,size,size);
-      if(c>.94){ctx.fillRect(x-3,y+.6,8,.8);ctx.fillRect(x+.6,y-3,.8,8)}
-    }
-    ctx.globalAlpha=1;
-  }
-  function animate(ms){
-    if(ms-last>=32){draw(ms/1000);last=ms}
-    frame=requestAnimationFrame(animate);
-  }
-  function resize(){
-    cancelAnimationFrame(frame);
-    if(!ctx || !visible || document.hidden || expired) return;
-    w=banner.clientWidth;h=banner.clientHeight;
-    const d=Math.min(devicePixelRatio||1,2);
-    canvas.width=w*d;canvas.height=h*d;
-    ctx.setTransform(d,0,0,d,0,0);
-    draw(reduced.matches?0:performance.now()/1000);
-    if(!reduced.matches) frame=requestAnimationFrame(animate);
-  }
-  const size=new ResizeObserver(resize);
-  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resize()});
-  function resume(){refresh();resize()}
   function cleanup(){
-    size.disconnect();view.disconnect();cancelAnimationFrame(frame);
-    reduced.removeEventListener('change',resize);
-    document.removeEventListener('visibilitychange',resume);
-    window.removeEventListener('pageshow',resume);
+    document.removeEventListener('visibilitychange',refresh);
+    window.removeEventListener('pageshow',refresh);
   }
-  size.observe(banner);view.observe(banner);
-  reduced.addEventListener('change',resize);
-  document.addEventListener('visibilitychange',resume);
-  window.addEventListener('pageshow',resume);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',refresh);
   refresh();
 })();
 // Each ornament is clipped to its own section and sits outside the controls.
@@ -729,12 +644,6 @@ function installCelebration() {
       <path fill="#a56011" d="M-13 20Q-26 28 12 45L14 32Q-9 27 -9 13ZM-12 61Q-21 69 10 85L12 73Q-8 68 -7 56Z"/>
       <path fill="${gold}" d="M3 0Q-18 8 -14 25Q-12 19 10 8ZM13 31C21 40 -18 47 -13 65C-11 58 24 52 13 31ZM12 73Q14 80 -7 94L0 106Q19 86 12 73Z"/></g></g>`;
     const wave=(length,height)=>`<g transform="translate(0 ${h}) scale(${length/400} ${-height/100})">${repeat(13,i=>`<path d="M-2 ${95-i*5} C100 ${-48+i*6} 195 ${65-i*4} 400 -2" fill="none" stroke="${gold}" stroke-width="${i===3?5:1}" opacity="${i===3?1:.6}"/>`)}<path class="shine" d="M0 80 C100 -30 195 53 400 -2" fill="none" stroke="#fff6cb" stroke-width="2.5"/></g>`;
-    const dial=`<g transform="translate(${w-(phone?61:Math.min(175,w*.14))} ${phone?58:152}) scale(${phone?.43:Math.min(1,w/1300)})">
-      <circle r="102" fill="#1c0c06" fill-opacity=".43" stroke="${gold}" stroke-width="3"/><circle r="95" stroke="${gold}" fill="none"/>
-      ${repeat(60,i=>`<path transform="rotate(${i*6})" d="M0 -89v${i%5?5:11}" stroke="${ink}" stroke-width="${i%5?1:3}"/>`)}
-      ${repeat(12,i=>`<text font-family="Georgia,serif" font-size="16" fill="#ffedbf" text-anchor="middle" x="${65*Math.sin(i*Math.PI/6)}" y="${5-65*Math.cos(i*Math.PI/6)}">${'XII I II III IV V VI VII VIII IX X XI'.split(' ')[i]}</text>`)}
-      <path fill="${gold}" d="M0 5L-4 -37L0 -48L4 -37Z M0 5L-34 -57L-38 -66L-29 -58Z"/>
-      <path class="second-hand" d="M0 15V-77" stroke="#fff1bd" stroke-width="1.5"/><circle r="5" fill="${gold}"/>${star(72,-71,15)}${star(-90,44,11)}</g>`;
     let art='';
     for(let side=0;side<2;side++){
       art+=`<g transform="translate(${side?w:0} 0) scale(${side?-1:1} 1)">`;
@@ -766,7 +675,7 @@ function installCelebration() {
       }
       art+='</g>';
     }
-    if(index===1)art+=dial;
+    if(index===1)art+=bloom(w-(phone?68:140),phone?48:125,phone?47:116,2.6);
     layer.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="foil${index}" x2="100%" y2="30%">${['#af6312','#ffcf60','#fff3bc','#d79026','#ffe9a6','#a96314'].map((c,i)=>`<stop offset="${i*20}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>${art}</svg>`;
   }
   const sizing=new ResizeObserver(()=>layers.forEach(render));
@@ -774,3 +683,5 @@ function installCelebration() {
   layers.forEach(l=>observer.observe(l));
   return ()=>{sizing.disconnect();observer.disconnect();layers.forEach(l=>l.remove())};
 }
+
+document.querySelector('.watch-tour')?.addEventListener('click',()=>galleryVideoButton?.click());

@@ -778,37 +778,6 @@ body.modal-open{overflow:hidden;}
 .location-section .map-fallback p{margin:0}
 @media(max-width:560px){.location-section .map-frame{height:310px;min-height:280px}}
 
-/* Rockingham New Year celebration */
-.ny {
-  position:relative;isolation:isolate;overflow:hidden;color:#fff7e4;
-  background:radial-gradient(ellipse at 50% 120%,#58251466,transparent 65%),linear-gradient(115deg,#291411,#100b0c 35%,#120b0d 70%,#2a1411);
-  border-block:1px solid #bd8b43;display:flex;align-items:center;justify-content:center;
-  gap:clamp(30px,4vw,74px);padding:32px 0;font-family:Arial,sans-serif;
-}
-.ny canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.ny-title{text-align:center}
-.ny-title small,.ny-clock small{display:block;font-weight:600;font-size:clamp(9px,.8vw,13px);letter-spacing:.26em;color:#f6d497;text-transform:uppercase}
-.ny-title small:before,.ny-title small:after{content:'✦';margin:0 .7em}
-.ny-title strong{display:block;font:normal clamp(76px,7.8vw,126px)/.94 Georgia,'Times New Roman',serif;letter-spacing:-.045em;padding-right:.04em;
-color:#ffd787;background:linear-gradient(160deg,#b57a30 4%,#ffe5a5 28%,#fff9dc 40%,#edb759 59%,#fff4bf 80%,#bc7733);
-background-clip:text;-webkit-text-fill-color:transparent}
-.ny-clock{display:flex;position:relative;gap:clamp(16px,2.5vw,44px);text-align:center;padding-left:clamp(30px,4vw,74px)}
-.ny-clock:before{content:'';position:absolute;left:0;top:0;height:100%;width:1px;background:linear-gradient(transparent,#e9bb6c,transparent)}
-.ny-clock div{position:relative}
-.ny-clock div+div:before{content:':';color:#c2904e;position:absolute;left:calc(clamp(16px,2.5vw,44px) / -2);transform:translateX(-50%);font:normal clamp(22px,2.7vw,44px)/1.8 Georgia,serif}
-.ny-clock b{display:block;font:normal clamp(44px,4.8vw,78px)/1 Arial,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-bottom:9px}
-.ny-clock small{font-size:clamp(9px,.72vw,12px);letter-spacing:.19em}
-.ny-clock[hidden]{display:none}
-@media(max-width:760px){
- .ny{flex-direction:column;gap:16px;padding:20px 0 24px}
- .ny-title strong{font-size:68px}
- .ny-clock{padding:0;gap:6vw}
- .ny-clock:before{display:none}
- .ny-clock div+div:before{left:-3vw;font-size:5vw}
- .ny-clock b{font-size:min(10vw,48px);margin-bottom:6px}
- .ny-clock small{font-size:clamp(7px,2vw,10px);letter-spacing:.12em}
-}
-
 /* Section artwork is independent of the navigation, videos and dialogs. */
 :is(.menu-section,.inside-section,.location-section,.site-footer):has(>.gala){position:relative}
 .gala{position:absolute;top:0;bottom:0;overflow:hidden;pointer-events:none;user-select:none;z-index:1;contain:strict}
@@ -833,3 +802,63 @@ body:has(#video-ad-popup.open) .gala *{animation-play-state:paused}
 .timings-strip .timings-details strong{color:#191516}
 .timings-strip .timings-details>span{color:#b4141b}
 .timings-strip .timings-details small{color:#595451}
+/* New Year timer lives in the navigation row only. */
+.site-header:has(.ny){gap:clamp(8px,1.3vw,22px)}
+.site-header .ny{
+ position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
+ margin-inline:auto;gap:16px;padding:7px 19px;border:1px solid #dbad58;border-radius:12px;
+ background:linear-gradient(115deg,#361d10,#160f0e 46%,#261812);color:#fff6e2;
+ font-family:Arial,sans-serif;text-align:center;white-space:nowrap;
+ box-shadow:inset 0 0 0 2px #21160d,0 2px 6px #71481120;
+}
+.ny-title small,.ny-clock small{display:block;text-transform:uppercase;font-size:9px;letter-spacing:1.1px;font-weight:700;color:#efc985}
+.ny-title strong{color:#ffdc8c;font:normal 30px/1 Georgia,serif;letter-spacing:1px}
+.ny-clock{display:flex;gap:15px;padding-left:16px;border-left:1px solid #b99456a6}
+.ny-clock div{position:relative}
+.ny-clock div+div:before{position:absolute;content:':';left:-9px;top:2px;color:#e8ba72}
+.ny-clock b{display:block;font:600 23px/1.15 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.ny-clock small{font-size:8px;letter-spacing:.7px;margin-top:3px}
+.ny-clock[hidden]{display:none}
+.ny.midnight .ny-title strong:before,.ny.midnight .ny-title strong:after{content:'✦';font-size:16px;margin:0 10px}
+.watch-tour{cursor:pointer;margin-top:16px;background:transparent;color:#ffda8d;border:1px solid currentColor;padding:10px 18px;font-weight:700;letter-spacing:1px}
+@media(max-width:1150px){
+ .site-header:has(.ny){padding-inline:3%;gap:9px}
+ .site-header:has(.ny) .brand img{width:100px}
+ .site-header .ny{padding:7px 12px;gap:9px}
+ .ny-clock{padding-left:10px;gap:11px}
+ .ny-clock div+div:before{left:-7px}
+ .ny-clock small{font-size:7px}
+ .ny-clock b{font-size:20px}
+ .ny-title small{font-size:8px}
+ .ny-title strong{font-size:26px}
+}
+@media(max-width:960px){
+ .site-header .ny{flex-direction:column;gap:3px;padding:5px 13px}
+ .ny-title{display:flex;gap:5px;align-items:center}
+ .ny-title strong{font:bold 11px Arial,sans-serif}
+ .ny-title small{font-size:9px}
+ .ny-clock{border:0;padding:0}
+ .ny-clock small{margin-top:1px}
+ .ny-clock b{font-size:17px}
+ .ny.midnight .ny-title{flex-direction:column}
+ .ny.midnight .ny-title strong{font-size:19px}
+}
+@media(max-width:540px){
+ .site-header:has(.ny){padding-inline:2%;gap:5px}
+ .site-header:has(.ny) .brand img{width:19vw;height:48px}
+ .site-header:has(.ny) .header-actions{gap:5px;margin-left:0}
+ .site-header:has(.ny) .order-link{font-size:9px;padding:0 8px;letter-spacing:0;min-height:36px}
+ .site-header:has(.ny) .menu-toggle{width:34px;height:36px;padding:6px}
+ .site-header .ny{padding:5px 7px}
+ .ny-clock small{font-size:6.5px;letter-spacing:.15px}
+ .ny-clock{gap:9px}
+ .ny-clock b{font-size:16px}
+ .ny-title small{font-size:8px}
+}
+@media(max-width:355px){
+ .site-header:has(.ny) .order-link{font-size:8px;padding:0 5px}
+ .site-header .ny{padding-inline:4px}
+ .ny-clock{gap:7px}
+ .ny-clock small{font-size:6px}
+ .ny-clock div+div:before{left:-5px}
+}
