@@ -778,26 +778,6 @@ body.modal-open{overflow:hidden;}
 .location-section .map-fallback p{margin:0}
 @media(max-width:560px){.location-section .map-frame{height:310px;min-height:280px}}
 
-/* Section artwork is independent of the navigation, videos and dialogs. */
-:is(.menu-section,.inside-section,.location-section,.site-footer):has(>.gala){position:relative}
-.gala{position:absolute;top:0;bottom:0;overflow:hidden;pointer-events:none;user-select:none;z-index:1;contain:strict}
-.gala *{pointer-events:none}
-.gala svg{display:block}
-.gala .glint{animation:gala-glow 3.2s ease-in-out infinite alternate}
-.gala .bloom{animation:gala-bloom 5.8s ease-in-out infinite}
-.gala .curl{animation:gala-drift 5s ease-in-out infinite alternate}
-.gala .shine{stroke-dasharray:46 480;animation:gala-sweep 6s linear infinite}
-.gala .second-hand{animation:gala-tick 60s steps(60) infinite}
-.gala:not(.in-view) *{animation-play-state:paused}
-body:has(#video-ad-popup.open) .gala{visibility:hidden}
-body:has(#video-ad-popup.open) .gala *{animation-play-state:paused}
-@keyframes gala-glow{from{opacity:.32;transform:scale(.65)}to{opacity:1;transform:scale(1.13)}}
-@keyframes gala-bloom{0%,100%{opacity:.34;transform:scale(.58)}30%{opacity:1;transform:scale(.96)}78%{opacity:.52;transform:scale(1.06)}}
-@keyframes gala-drift{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(6px)}}
-@keyframes gala-sweep{to{stroke-dashoffset:-526}}
-@keyframes gala-tick{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.gala *{animation:none!important}}
-@media print{.gala{display:none}}
 /* Keep the original white hours card readable against the dark strip. */
 .timings-strip .timings-details strong{color:#191516}
 .timings-strip .timings-details>span{color:#b4141b}
@@ -863,60 +843,78 @@ body:has(#video-ad-popup.open) .gala *{animation-play-state:paused}
  .ny-clock div+div:before{left:-5px}
 }
 @font-face{font-family:Celebration;src:url("assets/script.woff2") format("woff2");font-display:swap}
-.bouquet,.eve-note,.dust{position:absolute;z-index:2;pointer-events:none}
-.bouquet{width:min(12vw,190px);animation:lift 5s ease-in-out infinite alternate;transform-origin:50% 85%}
-.east{right:3%;animation-delay:-3s}
-.west{left:3%}
-.east svg{transform:scaleX(-1)}
-.bob{animation:lift 4s ease-in-out infinite alternate;transform-origin:0 70px}
-@keyframes lift{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
-.hero>.bouquet{top:5%;right:1%;width:11vw}
-.hero .eve-note{right:7%;bottom:16%;text-align:center;color:#ffe9aa;transform:rotate(-5deg);text-shadow:0 3px 9px #000,0 2px 22px #180d00}
-.eve-note span{font:normal 5.1vw/1.35 Celebration,cursive;display:block}
-.eve-note b{font:normal 2vw Georgia,serif}
-.eve{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;text-align:center;color:#ffedc1;padding:clamp(36px,4.8vw,90px) 0;background:radial-gradient(ellipse at 50% 125%,#613713 0%,transparent 56%),linear-gradient(110deg,#361b0b,#100c0b 27%,#18100d 70%,#45270d);border-block:2px solid #d79d44}
-.eve:before,.eve:after{content:'';position:absolute;inset:13px;border:1px solid #ddb36c9c;pointer-events:none}
-.eve:after{inset:18px;border-radius:42px;border-color:#e5bb6f6b}
-.eve-title{position:relative;z-index:2}
-.eve-title small{font:600 clamp(8px,1vw,14px) Arial;letter-spacing:.27em}
-.eve-title h2{font:normal clamp(44px,8.7vw,160px)/1.24 Celebration,cursive;letter-spacing:0;text-transform:none;margin:.14em 0 -.12em;padding:0 .2em;background:linear-gradient(170deg,#cf8c32,#fff3c7 36%,#ffcd6e 60%,#fff8df 80%);background-clip:text;color:transparent}
-.eve-title b{font:normal clamp(42px,6vw,100px)/1 Georgia,serif;letter-spacing:.07em}
-.eve-title b:before,.eve-title b:after{content:'';display:inline-block;width:6vw;height:1px;background:#dfac60;vertical-align:middle;margin:0 2vw}
-.eve-title p{font:italic clamp(15px,1.5vw,23px)/1.4 Georgia,serif;color:#fff7e6;margin:1em auto 0}
-.eve .bouquet{top:8%;width:min(17vw,285px)}
-.dust{inset:0;z-index:0}
-.dust i{background:#ffce67;position:absolute;width:3px;height:3px;border-radius:50%;box-shadow:0 0 8px #fbb23f;animation:gala-glow 2.2s ease-in-out infinite alternate}
-.dust i:nth-child(4n){width:10px;height:14px;clip-path:polygon(50% 0,60% 42%,100% 50%,60% 58%,50% 100%,40% 58%,0 50%,40% 42%)}
-:is(#menu,#location,#inside)>.bouquet{width:min(10vw,150px)}
-:is(#menu,#location,#inside)>.west{left:calc(50% - 48vw)}
-:is(#menu,#location,#inside)>.east{right:calc(50% - 48vw)}
-@media(max-width:1360px){
- :is(#menu,#location,#inside)>.bouquet{width:5vw}
- :is(#menu,#location,#inside)>.west{left:calc(50% - 49.8vw)}
- :is(#menu,#location,#inside)>.east{right:calc(50% - 49.8vw)}
+.velvet{--gold:#f9d99b;--wine:#370811;background:#fffbf5}
+.velvet .site-header{background:#fffaf0;border-bottom:1px solid #d8b780}
+.velvet .site-header .ny{border:none;background:none;box-shadow:none;padding:4px;color:#390d12}
+.velvet .ny-title strong,.velvet .ny-title small,.velvet .ny-clock small{color:#782432}
+.velvet .ny-clock{border-color:#bd9360}
+.velvet .order-link,.velvet .timings-title-card{background:#780f21}
+.velvet .hero{min-height:clamp(605px,49vw,820px);background:#260309}
+.velvet .hero-slideshow:after{background:linear-gradient(90deg,#210309 1%,#29040aed 24%,#25040aac 42%,#20040a19 72%),linear-gradient(0deg,#1a030993,transparent 42%)}
+.velvet .hero-video{object-position:30% center;left:17%;width:84%;filter:saturate(1.04) brightness(.93)}
+.velvet .hero-content{width:57%;text-align:center;padding:60px 0;z-index:2}
+.velvet .hero-welcome,.velvet .hero .intro,.velvet .hero h2.hero-slogan{display:none}
+.fine{color:#fbe4b5;letter-spacing:.27em;font:600 clamp(10px,.84vw,14px) Arial,sans-serif;margin-bottom:32px}
+.velvet .greeting27 h1,.salute27 h2{font:normal min(8.3vw,150px)/.99 'Times New Roman',serif;letter-spacing:-.055em;text-transform:none;text-shadow:none;color:#fff5da;margin:0}
+.greeting27 h1 em{display:block;font:normal min(7.7vw,130px)/1.2 Celebration,cursive;letter-spacing:0;color:#f1c680;transform:rotate(-7deg);margin-bottom:-.15em}
+.numeral{font:normal min(4.6vw,84px)/1.2 'Times New Roman',serif;color:#f6d494;letter-spacing:.15em;margin:16px auto}
+.numeral:before,.numeral:after{content:'';display:inline-block;vertical-align:middle;height:1px;width:5vw;background:linear-gradient(90deg,transparent,#efc289);margin:0 20px}
+.numeral:after{transform:rotate(180deg)}
+.velvet .hero-actions{justify-content:center;margin-top:34px}
+.velvet .hero-actions .button{border:1px solid #eccf97;border-radius:3px;min-width:145px}
+.velvet .hero-actions .button-yellow{background:linear-gradient(115deg,#f9dfac,#e8b965);color:#39070e}
+.velvet .timings-strip{background:#1b0509;border-block:1px solid #b89250}
+.velvet .timings-title-card,.velvet .timings-details{background:none;box-shadow:none;border:0}
+.velvet .timings-details{border-left:1px solid #987349;border-radius:0}
+.velvet .timings-details strong,.velvet .timings-details small{color:#ffeedc}
+.velvet .timings-details>span,.velvet .timings-strip .eyebrow,.velvet .timing-clock{color:#f6d494}
+.velvet .offers-card{background:linear-gradient(115deg,#4a0614,#8a1528);border:1px solid #c99853;outline:1px solid #d3ad6a88;outline-offset:-8px}
+.velvet .inside-section,.velvet .site-footer{background:#19070b;position:relative}
+.velvet .section-heading:before,.velvet .location-heading:before{content:'✦';color:#bc8e4c;font-size:26px;display:block;margin-bottom:8px}
+.velvet .section-heading h2{font:normal clamp(27px,3.1vw,56px)/1.1 'Times New Roman',serif;letter-spacing:.015em}
+.velvet .light-heading .eyebrow{color:#eac385}
+.salute27{position:relative;isolation:isolate;display:grid;justify-items:center;text-align:center;overflow:hidden;padding:clamp(58px,6vw,108px) 0;background:#260408;color:#fff3d5;border-block:1px solid #b98847}
+.salute27:before,.velvet .hero:before{content:'';position:absolute;inset:0;background:url('assets/midnight.png') center/100% 100% no-repeat;animation:breathe27 12s ease-in-out infinite alternate;pointer-events:none}
+.salute27:before{z-index:-1}
+.velvet .hero:before{z-index:1;mask-image:linear-gradient(90deg,transparent 78%,black 99%);opacity:.95}
+.salute27 h2{font-size:min(6vw,115px);color:#fff2db}
+.salute27 h2 i{color:#f9d292;font-weight:400}
+.salute27 p{font:normal clamp(14px,1.24vw,21px)/1.6 Arial,sans-serif;color:#fff6ee;margin:24px auto}
+.salute27 span{color:#efc880;font-size:22px}
+.spark27{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;mask-image:linear-gradient(90deg,#000,transparent 46%,transparent 60%,#000)}
+.spark27 i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffdd9d;box-shadow:0 0 7px #ffb740;animation:glow27 6s ease-in-out infinite}
+.spark27 i:nth-child(5n){width:12px;height:18px;clip-path:polygon(50% 0,60% 42%,100% 50%,60% 58%,50% 100%,40% 58%,0 50%,40% 42%)}
+@keyframes glow27{0%,100%{opacity:0;transform:translateY(20px) scale(.5)}50%{opacity:1;transform:translateY(-8px)}90%{opacity:0;transform:translateY(-38px)}}
+@keyframes breathe27{to{transform:scale(1.045)}}
+@media(max-width:760px){
+ .velvet .hero{min-height:600px;align-items:flex-start}
+ .velvet .hero-content{width:100%;padding:50px 0 0}
+ .velvet .hero-video{inset:auto 0 0;height:65%;width:100%;object-position:center}
+ .velvet .hero-slideshow:after{background:linear-gradient(#27030b 0%,#27030b 35%,#27030baa 55%,#16000420 80%,#18050877)}
+ .velvet .hero:before{mask-image:linear-gradient(180deg,black,transparent 65%),linear-gradient(90deg,black,transparent 19%,transparent 81%,black);mask-composite:intersect;background-size:120% 80%;background-position:center top}
+ .fine{font-size:9px;letter-spacing:.18em;margin-bottom:22px}
+ .velvet .greeting27 h1{font-size:min(16vw,90px)}
+ .greeting27 h1 em{font-size:min(17vw,80px)}
+ .numeral{font-size:36px;margin:10px auto}
+ .velvet .hero-actions{gap:10px;margin-top:24px}
+ .velvet .hero-actions .button{padding:0 14px;min-width:118px;min-height:42px;font-size:10px}
+ .salute27{padding:64px 0}
+ .salute27:before{background-size:119% 100%}
+ .salute27 h2{font-size:10vw}
+ .salute27 .fine{font-size:8px}
+ .salute27 p{font-size:13px;width:65%}
+ .velvet .timings-details{border-left:0;border-top:1px solid #896844}
 }
-@media(max-width:880px){
- .hero .eve-note{top:14px;left:0;right:0;bottom:auto}
- .hero .eve-note span{font-size:min(9vw,46px)}
- .hero .eve-note b{font-size:14px}
- .hero>.bouquet{width:min(14vw,65px);top:2%;right:1%}
- .eve{padding:42px 0 36px}
- .eve .bouquet{width:18vw;top:26%}
- .eve .east{right:0}.eve .west{left:0}
- .eve-title h2{font-size:10vw;margin-top:14px}
- .eve-title p{max-width:60vw;font-size:14px}
- .eve-title small{font-size:8px;letter-spacing:.14em}
- .eve:before{inset:6px}.eve:after{inset:10px}
-}
-@media(prefers-reduced-motion:reduce){.bouquet,.bob,.dust i{animation:none}}
-.eve-title h2{font-size:min(7.8vw,150px)}
-.eve .bouquet{width:min(15vw,270px)}
-.dust{opacity:.63}
-:is(#menu,#inside,#location)>.bouquet{width:min(8.5vw,145px)}
-@media(max-width:1360px){:is(#menu,#inside,#location)>.bouquet{width:4.5vw}}
-@media(max-width:880px){
- .eve-title h2{font-size:8.75vw}
- .eve .bouquet{width:15vw;top:32%}
- .hero .eve-note span{font-size:min(8.4vw,43px)}
- .dust{opacity:.35}
+@media(prefers-reduced-motion:reduce){.velvet *:before,.spark27 i{animation:none!important}}
+.velvet .hero:before{background-size:auto 100%;background-position:right center;mask-image:linear-gradient(90deg,transparent 75%,black 99%)}
+.velvet .timing-clock{display:none}
+@media(max-width:760px){
+.velvet .hero-content{align-self:flex-start;padding-top:72px}
+.velvet .hero:before{background-size:135% auto;background-position:center top;mask-image:linear-gradient(180deg,black 2%,transparent 29%),linear-gradient(90deg,black,transparent 27%,transparent 73%,black);mask-composite:intersect}
+.velvet .hero-actions .button-outline{background:#20060a99}
+.salute27{background:#250101;padding:75px 0}
+.salute27:before,.salute27:after{content:'';position:absolute;inset:0;z-index:-1;background:url('assets/midnight.png') left top/150% auto no-repeat;mask-image:linear-gradient(150deg,black 8%,transparent 33%);animation:none}
+.salute27:after{background-position:right bottom;mask-image:linear-gradient(330deg,black 8%,transparent 33%)}
+.salute27 p{width:75%;text-wrap:balance}
+.velvet .timings-title-card,.velvet .timings-details{text-align:center}
 }

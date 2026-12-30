@@ -555,8 +555,7 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   const target = Date.parse('2027-01-01T00:00:00-05:00');
   const end = Date.parse('2027-01-08T00:00:00-05:00');
   if (Date.now() >= end) return;
-  const removeCelebration = installCelebration();
-  const retireParty=classicParty();
+  const removeCelebration = dressPage();
   const banner = document.createElement('section');
   banner.className = 'ny';
   banner.setAttribute('aria-label', 'New Year in Rockingham, North Carolina, Eastern time');
@@ -576,7 +575,6 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     if (now >= end) {
       expired = true;
       removeCelebration();
-      retireParty();
       banner.remove();
 
       cleanup();
@@ -610,131 +608,28 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   window.addEventListener('pageshow',refresh);
   refresh();
 })();
-// Each ornament is clipped to its own section and sits outside the controls.
-function installCelebration() {
-  const sections = [...document.querySelectorAll('.site-header,.hero,.timings-strip,.menu-section,.inside-section,.location-section,.site-footer')];
-  const layers = sections.map(section=>{
-    const layer=document.createElement('div');
-    layer.className='gala';
-    layer.setAttribute('aria-hidden','true');
-    if(section.matches('.timings-strip')) section.prepend(layer); else section.append(layer);
-    return layer;
-  });
-  const observer=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('in-view',e.isIntersecting)),{rootMargin:'80px'});
-  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-  function render(layer,index){
-    const host=layer.parentElement;
-    const w=document.documentElement.clientWidth,h=host.clientHeight;
-    const key=w+'-'+h;
-    if(layer.dataset.size===key)return;
-    layer.dataset.size=key;
-    layer.style.left=-host.getBoundingClientRect().left+'px';
-    layer.style.width=w+'px';
-    const phone=w<760, gold='url(#foil'+index+')', light=index===0||index===3||index===5;
-    const ink=light?'#be7815':'#ffe09b';
-    const margin=index===4?host.firstElementChild.getBoundingClientRect().left+parseFloat(getComputedStyle(host.firstElementChild).paddingLeft):
-      host.getBoundingClientRect().left+parseFloat(getComputedStyle(host).paddingLeft);
-    const edge=Math.max(12,margin-4);
-    let seed=913+index;
-    const rand=()=> (seed=seed*16807%2147483647)/2147483647;
-    const star=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/10})"><path class="glint" style="animation-delay:-${rand()*4}s" fill="${ink}" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13Z"/></g>`;
-    const bloom=(x,y,r,delay)=>`<g transform="translate(${x} ${y}) scale(${r/100})"><g class="bloom" style="animation-delay:-${delay}s">${repeat(52,i=>{
-      const d=48+rand()*46;
-      return `<g transform="rotate(${i*360/52})"><path d="M0 14 Q-2 45 0 ${d-7} Q3 42 0 14" fill="${i%2?gold:ink}"/><circle cy="${d}" r="${1+rand()*1.7}" fill="${ink}"/></g>`;
-    })}</g>${star(0,0,13)}</g>`;
-    const curl=(x,y,s,angle)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})"><g class="curl">
-      <path fill="#a56011" d="M-13 20Q-26 28 12 45L14 32Q-9 27 -9 13ZM-12 61Q-21 69 10 85L12 73Q-8 68 -7 56Z"/>
-      <path fill="${gold}" d="M3 0Q-18 8 -14 25Q-12 19 10 8ZM13 31C21 40 -18 47 -13 65C-11 58 24 52 13 31ZM12 73Q14 80 -7 94L0 106Q19 86 12 73Z"/></g></g>`;
-    const wave=(length,height)=>`<g transform="translate(0 ${h}) scale(${length/400} ${-height/100})">${repeat(13,i=>`<path d="M-2 ${95-i*5} C100 ${-48+i*6} 195 ${65-i*4} 400 -2" fill="none" stroke="${gold}" stroke-width="${i===3?5:1}" opacity="${i===3?1:.6}"/>`)}<path class="shine" d="M0 80 C100 -30 195 53 400 -2" fill="none" stroke="#fff6cb" stroke-width="2.5"/></g>`;
-    let art='';
-    for(let side=0;side<2;side++){
-      art+=`<g transform="translate(${side?w:0} 0) scale(${side?-1:1} 1)">`;
-      const space=index===1?(phone?16:w*.057):edge;
-      const count=Math.ceil(h/(phone?46:27));
-      art+=repeat(count,i=>{
-        const x=space*(.08+.8*rand()), y=h*(i+rand())/count;
-        return i%4===0?star(x,y,Math.min(space*.32,5+rand()*9)):`<circle cx="${x}" cy="${y}" r="${.8+rand()*1.9}" fill="${ink}"/>`;
-      });
-      if(index===0){
-        if(!phone)art+=bloom(0,h*.55,Math.min(edge,64),1.8+side);
-        art+=wave(Math.min(w*.24,320),phone?10:19);
-      }else if(index===1){
-        art+=wave(w*(side?.55:.4),phone?47:115);
-        if(!side)art+=curl(phone?22:48,-13,phone?.72:1.15,-18)+bloom(phone?36:162,phone?48:59,phone?26:68,2);
-        else if(!phone)art+=bloom(60,h*.66,88,1.2);
-      }else if(index===2){
-        if(!phone)art+=bloom(w*.098,h*.5,Math.min(h*.52,w*.085),1.6+side);
-        art+=wave(w*.3,phone?17:50);
-      }else{
-        const radius=Math.min(115,space*.66);
-        const steps=Math.ceil(h/720);
-        art+=repeat(steps,i=>{
-          const y=(i+(side?.48:.25))*h/steps;
-          return bloom(space*(i%2?.58:.38),y,radius*(i%2?.54:1),1.4+rand()*2)+curl(space*.48,y+radius*1.24,Math.min(space/68,1)*.87,side?16:-15);
-        });
-        if(phone||space<85)art+=bloom(index===6?10:38,20,index===6?23:40,2+side);
-        art+=wave(Math.min(w*.37,450),Math.min(110,space*.72,phone?25:95));
-      }
-      art+='</g>';
-    }
-    if(index===1&&!phone)art+=bloom(w-(phone?68:140),phone?48:125,phone?47:116,2.6);
-    layer.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="foil${index}" x2="100%" y2="30%">${['#af6312','#ffcf60','#fff3bc','#d79026','#ffe9a6','#a96314'].map((c,i)=>`<stop offset="${i*20}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>${art}</svg>`;
-  }
-  const sizing=new ResizeObserver(()=>layers.forEach(render));
-  sections.forEach(s=>sizing.observe(s));
-  layers.forEach(l=>observer.observe(l));
-  return ()=>{sizing.disconnect();observer.disconnect();layers.forEach(l=>l.remove())};
-}
-
 document.querySelector('.watch-tour')?.addEventListener('click',()=>galleryVideoButton?.click());
-
-function classicParty(){
- const panel=document.createElement('section');
- panel.className='eve';
- panel.innerHTML='<div class="eve-title"><small>✦ &nbsp; FROM ALL OF US AT FUEL TRIPS &nbsp; ✦</small><h2>Happy New Year</h2><b>2027</b><p>Wishing you safe travels and happy stops along the way.</p></div>';
- document.querySelector('#inside').before(panel);
- const hero=document.querySelector('.hero');
- const note=document.createElement('div');
- note.className='eve-note';
- note.innerHTML='<span>Happy New Year</span><b>✦ &nbsp; 2 0 2 7 &nbsp; ✦</b>';
- hero.append(note);
- const colors=[
- ['#fffde5','#ffe8a9','#d79a30','#925311','#ffda79'],
- ['#fff','#fffdf6','#eadfc9','#b49a73','#fffdeb'],
- ['#777477','#3e3939','#161210','#070505','#8e7961']];
- const balloons=(flip,n)=> {
- const node=document.createElement('div');
- node.className='bouquet '+(flip?'east':'west');
- node.setAttribute('aria-hidden','true');
- const id='gold'+n+Number(flip);
- const pieces=[[125,65,.86,8,0],[64,126,.88,-27,2],[183,133,.87,23,1],[112,162,1,-9,0],[51,226,.8,-22,1],[174,232,.84,17,2],[106,262,.85,-8,0]];
- node.innerHTML='<svg viewBox="0 0 240 450" width="100%"><defs>'+colors.map((cs,i)=>'<radialGradient cx=".32" cy=".23" r=".82" id="'+id+i+'">'+cs.map((c,k)=>'<stop offset="'+[0,22,56,83,100][k]+'%" stop-color="'+c+'"/>').join('')+'</radialGradient>').join('')+'</defs>'+
- pieces.map(([x,y,s,a,c],i)=>'<path d="M'+x+' '+y+' Q'+(112+i*5)+' 310 122 365 q'+(i%2?20:-20)+' 26 '+(i*9-28)+' 80" fill="none" stroke="#d8af65" stroke-width=".85"/>').join('')+
- pieces.map(([x,y,s,a,c],i)=>`<g transform="translate(${x},${y}) rotate(${a}) scale(${s})"><g class="bob" style="animation-delay:-${i*.75}s">
- <path fill="url(#${id+c})" stroke="#fcda8d" stroke-opacity=".33" d="M0 70C-35 60 -60 12 -55 -20C-49 -83 48 -83 55 -20C61 15 33 61 0 70L6 77H-6Z"/>
- <path d="M-39 -27Q-24 -57 10 -52Q-19 -46 -32 -22Z" fill="white" opacity=".63"/><ellipse cx="-40" cy="-13" rx="3.5" ry="7" fill="white" opacity=".62"/>
- <path d="M39 -27Q61 8 21 46Q52 10 39 -27" fill="#fff2c8" opacity=".72"/>
- <path d="M-40 18Q-26 53 1 58Q-20 50 -40 18" fill="#ffebaf" opacity=".56"/></g></g>`).join('')+
- '<path d="M121 366Q65 324 83 366Q96 374 121 366Q174 331 159 364Q145 380 121 366M121 366q-25 23 -18 55l10 -13q-3 -20 8 -42q22 22 16 53l12 -5q-6 -35 -28 -48" fill="#d8a14e" stroke="#ffe8a4"/></svg>';
- return node;
- };
- panel.append(balloons(false,1),balloons(true,1));
- hero.append(balloons(true,0));
- for(const [n,sel] of ['#menu','#inside','#location'].entries()){
-   const layer=document.querySelector(sel+' .gala');
-   if(!layer)continue;
-   for(const side of [false,true]){
-    const cluster=balloons(side,n+2);
-    cluster.style.top=(side?54:9)+'%';
-    layer.after(cluster);
-   }
+function dressPage(){
+ document.body.classList.add('velvet');
+ const hero=document.querySelector('.hero-content');
+ const title=document.createElement('div');
+ title.className='greeting27';
+ title.innerHTML='<div class="fine">FUEL TRIPS &nbsp; ✦ &nbsp; ROCKINGHAM, NC</div><h1><em>Happy</em>New Year</h1><div class="numeral">2027</div>';
+ hero.prepend(title);
+ const card=document.createElement('section');
+ card.className='salute27';
+ card.innerHTML='<div class="fine">A NEW YEAR ON THE ROAD</div><h2>Here’s to <i>2027</i></h2><p>Safe travels, good food, and great company.<br>Happy New Year from all of us at Fuel Trips.</p><span aria-hidden="true">✦</span>';
+ document.querySelector('#inside').before(card);
+ const art=[];
+ for(const s of [hero.parentElement,card,document.querySelector('#inside'),document.querySelector('footer')]){
+ const field=document.createElement('div');
+ field.className='spark27';field.setAttribute('aria-hidden','true');
+ for(let i=1;i<65;i++){
+ const p=document.createElement('i');
+ p.style.cssText='left:'+((i*39.411)%100)+'%;top:'+((i*17.57)%100)+'%;animation-delay:-'+i*.42+'s';
+ field.append(p);
  }
- const dust=document.createElement('div');dust.className='dust';
- for(let i=0;i<95;i++){
-  let bit=document.createElement('i');
-  bit.style.cssText='left:'+i*73%100+'%;top:'+i*37%100+'%;animation-delay:-'+i*.27+'s';
-  dust.append(bit);
+ s.prepend(field);art.push(field);
  }
- panel.append(dust);
- return ()=>{document.querySelectorAll('.bouquet').forEach(n=>n.remove());panel.remove();note.remove()};
+ return ()=>{document.body.classList.remove('velvet');title.remove();card.remove();art.forEach(el=>el.remove())}
 }
