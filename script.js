@@ -556,6 +556,7 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   const end = Date.parse('2027-01-08T00:00:00-05:00');
   if (Date.now() >= end) return;
   const removeCelebration = installCelebration();
+  const retireParty=classicParty();
   const banner = document.createElement('section');
   banner.className = 'ny';
   banner.setAttribute('aria-label', 'New Year in Rockingham, North Carolina, Eastern time');
@@ -575,6 +576,7 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     if (now >= end) {
       expired = true;
       removeCelebration();
+      retireParty();
       banner.remove();
 
       cleanup();
@@ -658,7 +660,7 @@ function installCelebration() {
         art+=wave(Math.min(w*.24,320),phone?10:19);
       }else if(index===1){
         art+=wave(w*(side?.55:.4),phone?47:115);
-        if(!side)art+=curl(phone?22:48,-13,phone?.72:1.15,-18)+bloom(phone?82:162,phone?48:59,phone?42:68,2);
+        if(!side)art+=curl(phone?22:48,-13,phone?.72:1.15,-18)+bloom(phone?36:162,phone?48:59,phone?26:68,2);
         else if(!phone)art+=bloom(60,h*.66,88,1.2);
       }else if(index===2){
         if(!phone)art+=bloom(w*.098,h*.5,Math.min(h*.52,w*.085),1.6+side);
@@ -675,7 +677,7 @@ function installCelebration() {
       }
       art+='</g>';
     }
-    if(index===1)art+=bloom(w-(phone?68:140),phone?48:125,phone?47:116,2.6);
+    if(index===1&&!phone)art+=bloom(w-(phone?68:140),phone?48:125,phone?47:116,2.6);
     layer.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="foil${index}" x2="100%" y2="30%">${['#af6312','#ffcf60','#fff3bc','#d79026','#ffe9a6','#a96314'].map((c,i)=>`<stop offset="${i*20}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>${art}</svg>`;
   }
   const sizing=new ResizeObserver(()=>layers.forEach(render));
@@ -685,3 +687,54 @@ function installCelebration() {
 }
 
 document.querySelector('.watch-tour')?.addEventListener('click',()=>galleryVideoButton?.click());
+
+function classicParty(){
+ const panel=document.createElement('section');
+ panel.className='eve';
+ panel.innerHTML='<div class="eve-title"><small>✦ &nbsp; FROM ALL OF US AT FUEL TRIPS &nbsp; ✦</small><h2>Happy New Year</h2><b>2027</b><p>Wishing you safe travels and happy stops along the way.</p></div>';
+ document.querySelector('#inside').before(panel);
+ const hero=document.querySelector('.hero');
+ const note=document.createElement('div');
+ note.className='eve-note';
+ note.innerHTML='<span>Happy New Year</span><b>✦ &nbsp; 2 0 2 7 &nbsp; ✦</b>';
+ hero.append(note);
+ const colors=[
+ ['#fffde5','#ffe8a9','#d79a30','#925311','#ffda79'],
+ ['#fff','#fffdf6','#eadfc9','#b49a73','#fffdeb'],
+ ['#777477','#3e3939','#161210','#070505','#8e7961']];
+ const balloons=(flip,n)=> {
+ const node=document.createElement('div');
+ node.className='bouquet '+(flip?'east':'west');
+ node.setAttribute('aria-hidden','true');
+ const id='gold'+n+Number(flip);
+ const pieces=[[125,65,.86,8,0],[64,126,.88,-27,2],[183,133,.87,23,1],[112,162,1,-9,0],[51,226,.8,-22,1],[174,232,.84,17,2],[106,262,.85,-8,0]];
+ node.innerHTML='<svg viewBox="0 0 240 450" width="100%"><defs>'+colors.map((cs,i)=>'<radialGradient cx=".32" cy=".23" r=".82" id="'+id+i+'">'+cs.map((c,k)=>'<stop offset="'+[0,22,56,83,100][k]+'%" stop-color="'+c+'"/>').join('')+'</radialGradient>').join('')+'</defs>'+
+ pieces.map(([x,y,s,a,c],i)=>'<path d="M'+x+' '+y+' Q'+(112+i*5)+' 310 122 365 q'+(i%2?20:-20)+' 26 '+(i*9-28)+' 80" fill="none" stroke="#d8af65" stroke-width=".85"/>').join('')+
+ pieces.map(([x,y,s,a,c],i)=>`<g transform="translate(${x},${y}) rotate(${a}) scale(${s})"><g class="bob" style="animation-delay:-${i*.75}s">
+ <path fill="url(#${id+c})" stroke="#fcda8d" stroke-opacity=".33" d="M0 70C-35 60 -60 12 -55 -20C-49 -83 48 -83 55 -20C61 15 33 61 0 70L6 77H-6Z"/>
+ <path d="M-39 -27Q-24 -57 10 -52Q-19 -46 -32 -22Z" fill="white" opacity=".63"/><ellipse cx="-40" cy="-13" rx="3.5" ry="7" fill="white" opacity=".62"/>
+ <path d="M39 -27Q61 8 21 46Q52 10 39 -27" fill="#fff2c8" opacity=".72"/>
+ <path d="M-40 18Q-26 53 1 58Q-20 50 -40 18" fill="#ffebaf" opacity=".56"/></g></g>`).join('')+
+ '<path d="M121 366Q65 324 83 366Q96 374 121 366Q174 331 159 364Q145 380 121 366M121 366q-25 23 -18 55l10 -13q-3 -20 8 -42q22 22 16 53l12 -5q-6 -35 -28 -48" fill="#d8a14e" stroke="#ffe8a4"/></svg>';
+ return node;
+ };
+ panel.append(balloons(false,1),balloons(true,1));
+ hero.append(balloons(true,0));
+ for(const [n,sel] of ['#menu','#inside','#location'].entries()){
+   const layer=document.querySelector(sel+' .gala');
+   if(!layer)continue;
+   for(const side of [false,true]){
+    const cluster=balloons(side,n+2);
+    cluster.style.top=(side?54:9)+'%';
+    layer.after(cluster);
+   }
+ }
+ const dust=document.createElement('div');dust.className='dust';
+ for(let i=0;i<95;i++){
+  let bit=document.createElement('i');
+  bit.style.cssText='left:'+i*73%100+'%;top:'+i*37%100+'%;animation-delay:-'+i*.27+'s';
+  dust.append(bit);
+ }
+ panel.append(dust);
+ return ()=>{document.querySelectorAll('.bouquet').forEach(n=>n.remove());panel.remove();note.remove()};
+}
