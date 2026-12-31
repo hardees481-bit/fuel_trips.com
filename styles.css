@@ -918,3 +918,18 @@ body.modal-open{overflow:hidden;}
 .salute27 p{width:75%;text-wrap:balance}
 .velvet .timings-title-card,.velvet .timings-details{text-align:center}
 }
+
+/* Gold pendants at the outer edges of each New Year section. */
+.velvet :is(.timings-strip,#menu,#location){position:relative}
+.gold-trim27{position:absolute;inset:0 0 auto;height:clamp(45px,8vw,126px);pointer-events:none;z-index:2;overflow:hidden}
+.gold-trim27 span{position:absolute;top:0;width:clamp(34px,6vw,92px);height:91%}
+.gold-trim27 .left{left:1%}
+.gold-trim27 .right{right:1%;transform:scaleX(-1)}
+.gold-trim27 i{position:absolute;top:0;width:var(--size);transform-origin:50% 0;background:linear-gradient(#be8532,#f5cd85,#b77d2c) center top/1px 100% no-repeat;animation:pendant27 5s ease-in-out infinite alternate}
+.gold-trim27 i:after{content:"";position:absolute;top:100%;left:0;width:100%;aspect-ratio:1;transform:translateY(-50%);background:linear-gradient(120deg,#ae691a 18%,#ffd27d 39%,#fff6ca 48%,#bd7a23 60%,#ffe7a2 85%);clip-path:polygon(50% 0,60% 34%,85% 15%,66% 40%,100% 50%,66% 60%,85% 85%,60% 66%,50% 100%,40% 66%,15% 85%,34% 60%,0 50%,34% 40%,15% 15%,40% 34%)}
+@keyframes pendant27{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.timings-strip .gold-trim27,.site-footer .gold-trim27{height:54px}
+.timings-strip .gold-trim27 span,.site-footer .gold-trim27 span{width:min(4vw,48px)}
+.hero .gold-trim27 .right{display:none}
+@media(max-width:760px){.hero .gold-trim27 .right{display:block}.gold-trim27{height:38px}.timings-strip .gold-trim27,.site-footer .gold-trim27{height:32px}.timings-strip .gold-trim27 span,.site-footer .gold-trim27 span{width:26px}}
+@media(prefers-reduced-motion:reduce){.gold-trim27 i{animation:none}}

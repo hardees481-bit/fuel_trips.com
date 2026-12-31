@@ -550,17 +550,17 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
 }
 
 
-// Midnight in Rockingham, North Carolina (Eastern Standard Time).
+// Midnight in India (IST).
 ;(() => {
-  const target = Date.parse('2027-01-01T00:00:00-05:00');
-  const end = Date.parse('2027-01-08T00:00:00-05:00');
+  const target = Date.parse('2027-01-01T00:00:00+05:30');
+  const end = Date.parse('2027-01-08T00:00:00+05:30');
   if (Date.now() >= end) return;
   const removeCelebration = dressPage();
   const banner = document.createElement('section');
   banner.className = 'ny';
-  banner.setAttribute('aria-label', 'New Year in Rockingham, North Carolina, Eastern time');
+  banner.setAttribute('aria-label', 'New Year in India, Indian Standard Time');
   banner.innerHTML = 
-    '<div class="ny-title" role="status"><small>Countdown to</small><strong>2027</strong></div>'+
+    '<div class="ny-title" role="status"><small>Countdown · IST</small><strong>2027</strong></div>'+
     '<div class="ny-clock" role="timer">'+['Days','Hours','Minutes','Seconds'].map(
       unit => '<div><b></b><small>'+unit+'</small></div>').join('')+'</div>';
   document.querySelector('.site-header .brand').after(banner);
@@ -621,6 +621,24 @@ function dressPage(){
  card.innerHTML='<div class="fine">A NEW YEAR ON THE ROAD</div><h2>Here’s to <i>2027</i></h2><p>Safe travels, good food, and great company.<br>Happy New Year from all of us at Fuel Trips.</p><span aria-hidden="true">✦</span>';
  document.querySelector('#inside').before(card);
  const art=[];
+ // Keep the ornaments inside the seasonal lifecycle, away from interactive content.
+ for (const section of document.querySelectorAll('.hero,.timings-strip,#menu,.salute27,#inside,#location,.site-footer')) {
+   const trim = document.createElement('div');
+   trim.className = 'gold-trim27';
+   trim.setAttribute('aria-hidden','true');
+   for (const side of ['left','right']) {
+     const cluster = document.createElement('span');
+     cluster.className = side;
+     for (const [x,y,size] of [[12,54,16],[43,91,30],[78,35,13]]) {
+       const pendant = document.createElement('i');
+       pendant.style.cssText = `left:${x}%;height:${y}%;--size:${size}%;animation-delay:-${x/13}s`;
+       cluster.append(pendant);
+     }
+     trim.append(cluster);
+   }
+   section.append(trim);
+   art.push(trim);
+ }
  for(const s of [hero.parentElement,card,document.querySelector('#inside'),document.querySelector('footer')]){
  const field=document.createElement('div');
  field.className='spark27';field.setAttribute('aria-hidden','true');
