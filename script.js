@@ -649,5 +649,105 @@ function dressPage(){
  }
  s.prepend(field);art.push(field);
  }
- return ()=>{document.body.classList.remove('velvet');title.remove();card.remove();art.forEach(el=>el.remove())}
+ const stopShow = startFireworks27();
+ return ()=>{stopShow();document.body.classList.remove('velvet');title.remove();card.remove();art.forEach(el=>el.remove())}
+}
+
+// Decorative layer below the navigation and popups.
+function startFireworks27() {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%';
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  document.body.append(canvas);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const random = (a,b) => a + Math.random()*(b-a);
+  const tau = Math.PI*2;
+  let w,h,small,frame,last,bursts,next,side;
+  function rocket(right, age=0) {
+    const margin = right ? random(.12,.20) : random(.065,.092);
+    const x = w*(right ? 1-margin : margin);
+    const y = h*random(.29,.61);
+    const radius = Math.min(w*(right ? .17:.12),h*.21,178);
+    const colors = ['#ffb237','#ff796a','#ffca56','#ffc3a0','#ffe993'];
+    const color = colors[Math.floor(random(0,colors.length))];
+    const count = small ? 48 : 92;
+    const sparks = Array.from({length:count},(_,i)=>{
+      const angle = tau*(i+Math.random())/count;
+      const length = radius*(i%3 ? random(.74,1.09) : random(.25,.67));
+      return {dx:Math.cos(angle)*length,dy:Math.sin(angle)*length,
+        life:random(1.05,1.95),phase:random(0,tau),ink:i%3 ? color : '#fff6c1'};
+    });
+    return {x,y,age,sparks,color,radius};
+  }
+  function resize(){
+    w=innerWidth; h=innerHeight; small=w<760;
+    const scale=Math.min(devicePixelRatio,1.5);
+    canvas.width=w*scale; canvas.height=h*scale;
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.lineCap='round';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    bursts=[rocket(true,.35),rocket(false,-.44)];
+    next=.68; side=true;
+  }
+  function glow(x,y,r,color,alpha){
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'#fffadd');g.addColorStop(.24,color);g.addColorStop(1,color+'00');
+    ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function drawRocket({x,y,age:t,sparks,color,radius}){
+    if(t<0){
+      const rise = a=>y+(h-y)*Math.pow(-a/.8,1.65);
+      for(let i=0;i<22;i++){
+        const a=t-i*.009;
+        glow(x+Math.sin(a*5)*12,rise(a),i?2.5:6,color,1-i/22);
+      }
+      return;
+    }
+    if(t<.32) glow(x,y,radius*.42,color,.85*(1-t/.32));
+    const distance=a=>1-Math.exp(-2.6*a);
+    const d=distance(t), gravity=radius*.154;
+    for(const s of sparks){
+      if(t>=s.life) continue;
+      const a=Math.max(0,t-Math.min(t*.72,.38)*(1-(t/s.life)**3));
+      const px=x+s.dx*d, py=y+s.dy*d+gravity*t*t;
+      ctx.globalAlpha=Math.min(1,(s.life-t)*1.65)*(.81+.19*Math.cos(t*23+s.phase));
+      ctx.strokeStyle=s.ink;ctx.lineWidth=small?1.25:1.8;
+      ctx.beginPath();ctx.moveTo(x+s.dx*distance(a),y+s.dy*distance(a)+gravity*a*a);
+      ctx.lineTo(px,py);ctx.stroke();
+      if(Math.sin(t*16+s.phase)>.45) glow(px,py,small?3:5,s.ink,ctx.globalAlpha*.72);
+    }
+  }
+  function tick(now){
+    frame=requestAnimationFrame(tick);
+    if(now-last<30) return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    ctx.clearRect(0,0,w,h);
+    next-=dt;
+    if(next<=0){
+      bursts.push(rocket(side,-.8));side=!side;next=random(.84,1.48);
+    }
+    bursts=bursts.filter(b=>(b.age+=dt)<2);
+    bursts.forEach(drawRocket);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    canvas.hidden=document.hidden || reduced.matches || !!document.querySelector('.video-ad-backdrop.open');
+    if(!canvas.hidden){resize();last=performance.now();frame=requestAnimationFrame(tick)}
+  }
+  const observer=new MutationObserver(sync);
+  const popup=document.getElementById('video-ad-popup');
+  if(popup) observer.observe(popup,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',sync);
+  sync();
+  return ()=>{
+    cancelAnimationFrame(frame);observer.disconnect();canvas.remove();
+    window.removeEventListener('resize',resize);
+    document.removeEventListener('visibilitychange',sync);
+    reduced.removeEventListener('change',sync);
+  };
 }
