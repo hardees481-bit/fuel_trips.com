@@ -1,3 +1,4 @@
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.navigation');
 
@@ -34,7 +35,7 @@ modal.addEventListener('click', event => { if (event.target === modal) closeModa
 
 // Offers card takes visitors directly to the menu items.
 const offersCard = document.querySelector('.offers-card');
-const goToMenuItems = () => document.getElementById('menu-grid').scrollIntoView({behavior:'smooth', block:'start'});
+const goToMenuItems = () => document.getElementById('menu').scrollIntoView({behavior:'auto', block:'start'});
 offersCard.addEventListener('click', goToMenuItems);
 offersCard.addEventListener('keydown', event => {
   if (event.key === 'Enter' || event.key === ' ') {
@@ -45,7 +46,7 @@ offersCard.addEventListener('keydown', event => {
 
 // Expand/collapse additional menu cards.
 const viewMoreButton = document.getElementById('view-more');
-const initialVisibleCount = document.querySelectorAll('#menu-grid .menu-card:not(.extra-menu)').length;
+const initialVisibleCount = 6;
 let menuExpanded = false;
 viewMoreButton?.addEventListener('click', () => { menuExpanded = !menuExpanded; filterMenuCards(); });
 
@@ -54,7 +55,7 @@ const heroVideo = document.querySelector('.hero-video');
 if (heroVideo) {
   let heroPlayAttempted = false;
   const startHeroVideo = () => {
-    if (heroPlayAttempted) return;
+    if (reduceMotion.matches || heroPlayAttempted) return;
     heroPlayAttempted = true;
     heroVideo.muted = true;
     const playback = heroVideo.play();
@@ -99,6 +100,7 @@ function showGalleryItem(index) {
     lightboxImage.src = source.src;
     lightboxImage.alt = source.alt;
   }
+  if (!reduceMotion.matches) (activeGalleryItem ? lightboxImage : lightboxVideo).animate?.([{opacity:0,transform:"translateY(14px) scale(.965)"},{opacity:1,transform:"none"}],{duration:360,easing:"ease-out"});
   lightboxCount.textContent = `${activeGalleryItem + 1} / ${itemCount}`;
 }
 function openGalleryItem(index) {
@@ -193,6 +195,7 @@ const openMenuItem = card => {
   const title = card.querySelector('h3');
   const description = card.querySelector('.menu-card-copy p');
   const price = card.querySelector('.menu-price');
+  menuItemModal.classList.toggle('compact',card.classList.contains('compact'));
   menuItemImage.src = photo ? photo.currentSrc || photo.src : '';
   menuItemImage.alt = photo ? photo.alt : (title ? title.textContent.trim() : 'Menu item');
   menuItemTitle.textContent = title ? title.textContent.trim() : 'Menu item';
@@ -231,8 +234,7 @@ const MENU_CATEGORIES = [
 ];
 const categoryList = document.getElementById('menu-category-list');
 const categorySelect = document.getElementById('admin-item-category');
-const categoryPanel = document.getElementById('menu-category-panel');
-const categoryToggle = document.getElementById('category-menu-toggle');
+const foodSearch = document.getElementById('find-food');
 const menuGrid = document.getElementById('menu-grid');
 const adminEditor = document.getElementById('admin-item-modal');
 const adminForm = document.getElementById('admin-item-form');
@@ -255,42 +257,42 @@ function guessMenuCategory(title) {
  return 'All Items';
 }
 function makeCategoryButtons() {
-  categoryList.innerHTML = '';
-  MENU_CATEGORIES.forEach(category => {
+  const available = new Set([...menuGrid.querySelectorAll('.menu-card')].map(card=>card.dataset.category));
+  const choices = ['All Items','Charbroiled Burgers','Breakfast','Chicken & More','Sides','Beverages','Desserts',...available];
+  if(!available.has(activeMenuCategory)) activeMenuCategory='All Items';
+  categoryList.replaceChildren();
+  for (const category of new Set(choices)) {
+    if (!category || (category !== 'All Items' && !available.has(category))) continue;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'menu-category-button' + (category === activeMenuCategory ? ' active' : '');
-    button.textContent = category;
-    button.addEventListener('click', () => {
-      activeMenuCategory = category; menuExpanded = false;
+    button.textContent = category==='Charbroiled Burgers'?'Burgers':category;
+    button.setAttribute('aria-pressed',category===activeMenuCategory);
+    button.addEventListener('click',()=>{
+      activeMenuCategory=category;
+      menuExpanded=false;
+      for(const item of categoryList.children) item.setAttribute('aria-pressed',item===button);
+      button.scrollIntoView({block:'nearest',inline:'nearest'});
       filterMenuCards();
-      makeCategoryButtons();
-      // On phones, close the side drawer after choosing a category so the matching items are immediately visible.
-      if (window.matchMedia('(max-width: 560px)').matches) {
-        categoryPanel.classList.add('hidden');
-        categoryToggle.setAttribute('aria-expanded', 'false');
-        document.getElementById('menu-grid').scrollIntoView({behavior:'smooth', block:'start'});
-      } else {
-        categoryPanel.classList.remove('hidden');
-        categoryToggle.setAttribute('aria-expanded', 'true');
-      }
     });
-    categoryList.appendChild(button);
-  });
+    categoryList.append(button);
+  }
 }
+foodSearch.addEventListener('input',()=>{menuExpanded=false;filterMenuCards()});
 function filterMenuCards() {
   let matching=0;
+  const query=foodSearch.value.trim().toLowerCase();
   menuGrid.querySelectorAll('.menu-card').forEach(card => {
-    const match=activeMenuCategory==='All Items'||card.dataset.category===activeMenuCategory;
+    const match=(activeMenuCategory==='All Items'||card.dataset.category===activeMenuCategory) && card.querySelector('h3').textContent.toLowerCase().includes(query);
     card.classList.toggle('category-hidden',!match);
     if(match) matching++;
     const extra=match&&matching>initialVisibleCount;
     card.classList.toggle('extra-menu',extra);
     card.classList.toggle('hidden',extra&&!menuExpanded);
   });
+  document.getElementById('empty-food').hidden=matching>0;
   viewMoreButton.classList.toggle('hidden',matching<=initialVisibleCount);
   viewMoreButton.setAttribute('aria-expanded',String(menuExpanded));
-  viewMoreButton.textContent=menuExpanded?'VIEW LESS':'VIEW MORE';
+  viewMoreButton.textContent=menuExpanded?'Show fewer':'View all '+matching+' items';
 }
 function addAdminActions(card) {
   if (card.querySelector('.admin-item-actions')) return;
@@ -366,32 +368,14 @@ MENU_CATEGORIES.forEach(category => {
 menuGrid.querySelectorAll('.menu-card').forEach(card => {
   const title = card.querySelector('h3')?.textContent || '';
   card.dataset.category = guessMenuCategory(title);
+  // The extended starter menu reuses unrelated images. Show its calorie details instead.
+  card.classList.toggle('compact',card.querySelector('.menu-price')?.textContent.trim()==='View item details');
   if (!card.dataset.available) card.dataset.available = 'true';
   addAdminActions(card);
 });
 // Static menu remains visible until MongoDB data is loaded after admin authentication.
 makeCategoryButtons();
-categoryToggle.addEventListener('click', () => {
-  const open = categoryPanel.classList.toggle('hidden') === false;
-  categoryToggle.setAttribute('aria-expanded', String(open));
-});
-
-// Close the category menu when the user taps/clicks anywhere outside it.
-document.addEventListener('pointerdown', event => {
-  if (!categoryPanel || categoryPanel.classList.contains('hidden')) return;
-  const control = document.querySelector('.menu-category-control');
-  if (control && !control.contains(event.target)) {
-    categoryPanel.classList.add('hidden');
-    categoryToggle.setAttribute('aria-expanded', 'false');
-  }
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && categoryPanel && !categoryPanel.classList.contains('hidden')) {
-    categoryPanel.classList.add('hidden');
-    categoryToggle.setAttribute('aria-expanded', 'false');
-    categoryToggle.focus();
-  }
-});
+filterMenuCards();
 document.getElementById('admin-add-item').addEventListener('click', () => openAdminEditor());
 document.querySelector('.admin-editor-close').addEventListener('click', () => {closeAdminEditor();openAdminDashboard();});
 adminEditor.addEventListener('click', event => { if (event.target === adminEditor) {closeAdminEditor();openAdminDashboard();} });
@@ -426,7 +410,7 @@ async function loadDatabaseMenu(){
     if(!Array.isArray(result.items)||typeof result.initialized!=='boolean')throw new Error('Unexpected menu response.');
     menuInitialized=result.initialized; note.textContent=originalNote;
     const cards=menuInitialized?result.items.map(createMenuCard):starterCards;
-    menuGrid.replaceChildren(...cards,viewMoreButton);filterMenuCards();
+    menuGrid.replaceChildren(...cards,viewMoreButton);makeCategoryButtons();filterMenuCards();
     document.querySelectorAll('.admin-item-actions').forEach(el=>el.classList.toggle('hidden',!isMenuAdmin||!menuInitialized));updateInitControls();renderAdminMenuList();
   }catch(error){if(version!==menuLoadVersion)return;note.textContent=originalNote+' Live menu temporarily unavailable; please confirm availability with the store.';if(isMenuAdmin)throw error;console.warn('Live menu unavailable.');}
 }
@@ -507,13 +491,14 @@ const videoAdPlayer = document.getElementById('video-ad-player');
 const videoAdError = document.getElementById('video-ad-error');
 const videoAdAudio = document.getElementById('video-ad-audio');
 if (videoAdPopup && videoAdPlayer && videoAdAudio) {
-  let popupClosed = false;
+  const tour = document.querySelector('.film');
+  let openingTour = true;
   const updateAudioButton = () => {
     videoAdAudio.setAttribute('aria-pressed', String(!videoAdPlayer.muted));
     videoAdAudio.setAttribute('aria-label', videoAdPlayer.muted ? 'Unmute video' : 'Mute video');
   };
   const openVideoPopup = () => {
-    if (popupClosed || videoAdPopup.classList.contains('open')) return;
+    if (videoAdPopup.classList.contains('open')) return;
     videoAdPopup.classList.add('open');
     videoAdPopup.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -521,20 +506,28 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
     if (playback && typeof playback.catch === 'function') playback.catch(() => {});
   };
   const closeVideoPopup = () => {
-    popupClosed = true;
+    if (openingTour) {
+      openingTour = false;
+      playEntrance();
+    } else tour.focus({preventScroll:true});
     videoAdPopup.classList.remove('open');
     videoAdPopup.setAttribute('aria-hidden', 'true');
     videoAdPlayer.pause();
     videoAdPlayer.currentTime = 0;
     document.body.style.overflow = '';
   };
-  videoAdPlayer.addEventListener('loadeddata', openVideoPopup, { once: true });
-  videoAdPlayer.addEventListener('error', () => {
-    videoAdPlayer.hidden = true;
-    if (videoAdError) videoAdError.hidden = false;
+  // Open once on load. Watch tour remains available for replays.
+  videoAdPlayer.muted = true;
+  openVideoPopup();
+  document.getElementById('video-ad-close').focus({preventScroll:true});
+  tour.addEventListener('click',()=>{
     openVideoPopup();
-  }, { once: true });
-  if (videoAdPlayer.readyState >= 2) openVideoPopup();
+    document.getElementById('video-ad-close').focus();
+  });
+  videoAdPlayer.addEventListener('error',()=>{
+    videoAdPlayer.hidden = true;
+    videoAdError.hidden = false;
+  });
   videoAdAudio.addEventListener('click', () => {
     videoAdPlayer.muted = !videoAdPlayer.muted;
     updateAudioButton();
@@ -549,3 +542,118 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   });
 }
 document.querySelector('.watch-tour')?.addEventListener('click',()=>galleryVideoButton?.click());
+
+// Animate the introduction once.
+function playEntrance() {
+  const hero = document.querySelector('.hero');
+  hero.classList.remove('enter');
+  if (reduceMotion.matches) return;
+  void hero.offsetWidth;
+  hero.classList.add('enter');
+}
+if (!videoAdPopup?.classList.contains('open')) playEntrance();
+
+(() => {
+  const backdrop = document.querySelector('.hero-slideshow');
+  const header = document.querySelector('.site-header');
+  let queued = false;
+  function paintScroll() {
+    queued = false;
+    const range = document.documentElement.scrollHeight - innerHeight;
+    header.classList.toggle('solid', scrollY>24 || nav.classList.contains('open'));
+    header.style.setProperty('--read',range > 0 ? Math.min(1,Math.max(0,scrollY/range)) : 0);
+    backdrop.querySelectorAll('.scene').forEach(scene => scene.style.transform = reduceMotion.matches ? '' :
+      'translateY(' + Math.min(80,Math.max(0,scrollY*.11)) + 'px) scale(' + (1+Math.min(.25,Math.max(0,scrollY*.00036))) + ')');
+  }
+  function schedulePaint() {
+    if (!queued) requestAnimationFrame(paintScroll);
+    queued = true;
+  }
+  addEventListener('scroll',schedulePaint,{passive:true});
+  addEventListener('resize',schedulePaint);
+  if ('ResizeObserver' in window) new ResizeObserver(schedulePaint).observe(document.body);
+  function applyPreference() {
+    paintScroll();
+    for (const film of [heroVideo,galleryTileVideo].filter(Boolean)) {
+      film.autoplay = !reduceMotion.matches;
+      if (reduceMotion.matches) film.pause();
+      else film.play().catch(()=>{});
+    }
+  }
+  applyPreference();
+  reduceMotion.addEventListener('change',applyPreference);
+  if (!window.IntersectionObserver || !Element.prototype.animate) return;
+  // Animate on entry only. Content stays visible without JavaScript.
+  const observer = new IntersectionObserver((entries)=>{
+    let sequence = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el = entry.target;
+      observer.unobserve(el);
+      if (reduceMotion.matches || el.contains(document.activeElement)) continue;
+      const photo = el.matches('.gallery-photo,.gallery-video');
+      if (photo) {
+        const direction = el.matches(':nth-child(even)') ? 1 : -1;
+        el.animate([
+          {opacity:0,translate:'0 56px',rotate:(direction*8)+'deg',scale:'.9'},
+          {opacity:1,translate:'0 -4px',rotate:(-direction*1.5)+'deg',scale:'1.01',offset:.77},
+          {opacity:1,translate:'0 0',rotate:'0deg',scale:'1'}
+        ],{duration:870,delay:(sequence++%3)*110,easing:'cubic-bezier(.2,.78,.32,1)',fill:'backwards'});
+        continue;
+      }
+      el.animate([
+        {translate:'0 32px',opacity:0},
+        {translate:'0 0',opacity:1}
+      ],{duration:650,delay:Math.min(sequence++,4)*65,easing:'cubic-bezier(.16,.85,.27,1)',fill:'backwards'});
+    }
+  },{rootMargin:'0px 0px -3% 0px'});
+  document.querySelectorAll('.visit-strip,.offers-card,.menu-title,.menu-card,.gallery-photo,.gallery-video,.address-card,.map-frame,.footer-column').forEach(el=>observer.observe(el));
+  // Include database updates and items returning after category changes.
+  new MutationObserver(records=>{
+    for (const record of records) {
+      if(record.type==='attributes'){
+        if(record.target.matches('.menu-card:not(.hidden):not(.category-hidden)')) observer.observe(record.target);
+      } else {
+        record.removedNodes.forEach(node=>{if(node.nodeType===1) observer.unobserve(node)});
+        record.addedNodes.forEach(node=>{if(node.matches?.('.menu-card')) observer.observe(node)});
+      }
+    }
+  }).observe(menuGrid,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+
+// Roadside stops. Keep the selected view until the visitor chooses another.
+(() => {
+  const scenes = document.querySelectorAll('.scene');
+  const buttons = document.querySelectorAll('.shots button');
+  let index = 0;
+  function select(direction) {
+    index = (index + direction + scenes.length) % scenes.length;
+    scenes.forEach((scene,i)=>{
+      scene.classList.toggle('current',index===i);
+      buttons[i].setAttribute('aria-pressed',index===i);
+    });
+  }
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i-index)));
+  const backdrop = document.querySelector('.hero-slideshow');
+  let start;
+  backdrop.addEventListener('touchstart',e=>{start=e.touches[0]}, {passive:true});
+  backdrop.addEventListener('touchend',e=>{
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.5) select(dx<0?1:-1);
+    start=null;
+  },{passive:true});
+  menuGrid.addEventListener('pointermove',e=>{
+    const card = e.target.closest('.menu-card');
+    if(!card || reduceMotion.matches || e.pointerType!=='mouse') return;
+    const rect = card.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width-.5;
+    const y=(e.clientY-rect.top)/rect.height-.5;
+    card.style.rotate = [-y,x,x*.25,Math.hypot(x,y)*8+'deg'].join(' ');
+  });
+  menuGrid.addEventListener('pointerout',e=>{
+    const card=e.target.closest('.menu-card');
+    if(card && !card.contains(e.relatedTarget)) card.style.rotate='';
+  });
+})();
