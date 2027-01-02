@@ -50,27 +50,13 @@ const initialVisibleCount = 6;
 let menuExpanded = false;
 viewMoreButton?.addEventListener('click', () => { menuExpanded = !menuExpanded; filterMenuCards(); });
 
-// The welcome hero starts directly with the burger-making video (no opening photo/modal).
+// Start the hero when the opening tour closes, or on a manual replay.
 const heroVideo = document.querySelector('.hero-video');
-if (heroVideo) {
-  let heroPlayAttempted = false;
-  const startHeroVideo = () => {
-    if (reduceMotion.matches || heroPlayAttempted) return;
-    heroPlayAttempted = true;
-    heroVideo.muted = true;
-    const playback = heroVideo.play();
-    if (playback && typeof playback.catch === 'function') {
-      playback.catch(() => {
-        heroPlayAttempted = false;
-      });
-    }
-  };
-  heroVideo.addEventListener('canplay', startHeroVideo, { once: true });
-  heroVideo.addEventListener('loadeddata', startHeroVideo, { once: true });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && heroVideo.paused) startHeroVideo();
-  }, { once: false });
-  if (heroVideo.readyState >= 2) startHeroVideo();
+function startGrill() {
+  if (!heroVideo || reduceMotion.matches) return;
+  heroVideo.currentTime = 0;
+  heroVideo.muted = true;
+  heroVideo.play().catch(()=>{});
 }
 
 // Unified gallery viewer: burger video is item 1, followed by the existing photos.
@@ -508,6 +494,7 @@ if (videoAdPopup && videoAdPlayer && videoAdAudio) {
   const closeVideoPopup = () => {
     if (openingTour) {
       openingTour = false;
+      startGrill();
       playEntrance();
     } else tour.focus({preventScroll:true});
     videoAdPopup.classList.remove('open');
@@ -562,8 +549,7 @@ if (!videoAdPopup?.classList.contains('open')) playEntrance();
     const range = document.documentElement.scrollHeight - innerHeight;
     header.classList.toggle('solid', scrollY>24 || nav.classList.contains('open'));
     header.style.setProperty('--read',range > 0 ? Math.min(1,Math.max(0,scrollY/range)) : 0);
-    backdrop.querySelectorAll('.scene').forEach(scene => scene.style.transform = reduceMotion.matches ? '' :
-      'translateY(' + Math.min(80,Math.max(0,scrollY*.11)) + 'px) scale(' + (1+Math.min(.25,Math.max(0,scrollY*.00036))) + ')');
+
   }
   function schedulePaint() {
     if (!queued) requestAnimationFrame(paintScroll);
@@ -574,7 +560,9 @@ if (!videoAdPopup?.classList.contains('open')) playEntrance();
   if ('ResizeObserver' in window) new ResizeObserver(schedulePaint).observe(document.body);
   function applyPreference() {
     paintScroll();
-    for (const film of [heroVideo,galleryTileVideo].filter(Boolean)) {
+    if (reduceMotion.matches) heroVideo.pause();
+    else if (heroVideo.classList.contains('current') && !videoAdPopup.classList.contains('open')) startGrill();
+    for (const film of [galleryTileVideo].filter(Boolean)) {
       film.autoplay = !reduceMotion.matches;
       if (reduceMotion.matches) film.pause();
       else film.play().catch(()=>{});
@@ -621,19 +609,45 @@ if (!videoAdPopup?.classList.contains('open')) playEntrance();
   }).observe(menuGrid,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 })();
 
-// Roadside stops. Keep the selected view until the visitor chooses another.
+// Alternate the grill film and meal. Leave the other views under manual control.
 (() => {
   const scenes = document.querySelectorAll('.scene');
   const buttons = document.querySelectorAll('.shots button');
+  const labels = ['Burger grill','Road trip favorites','Coffee bar','Snack aisle'];
+  const caption = document.querySelector('.stops');
+  const stage = document.querySelector('.hero-slideshow');
   let index = 0;
+  let replayTimer;
+  let selection = 0;
+  async function replayAfterMeal(currentSelection) {
+    // Count five seconds from the end of the slide, ignoring the ongoing floating effect.
+    const slide = scenes[1].getAnimations?.().find(a => a.transitionProperty === 'transform');
+    if (slide) await slide.finished.catch(() => {});
+    if (selection !== currentSelection || reduceMotion.matches) return;
+    replayTimer = setTimeout(() => {
+      if (index === 1 && !reduceMotion.matches) select(-1);
+    }, 5000);
+  }
+  heroVideo.addEventListener('ended',()=>{
+    if (index===0 && heroVideo.ended) select(1);
+  });
   function select(direction) {
+    clearTimeout(replayTimer);
+    selection++;
     index = (index + direction + scenes.length) % scenes.length;
     scenes.forEach((scene,i)=>{
       scene.classList.toggle('current',index===i);
-      buttons[i].setAttribute('aria-pressed',index===i);
+
     });
+    stage.classList.toggle('show-meal', index===1);
+    if (index===1) replayAfterMeal(selection);
+    if (index===0) startGrill();
+    else if (!heroVideo.ended) heroVideo.pause();
+    caption.querySelector('b').textContent='0'+(index+1);
+    caption.querySelector('span').textContent=labels[index];
+    if(!reduceMotion.matches) caption.animate?.([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:350});
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i-index)));
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i?1:-1)));
   const backdrop = document.querySelector('.hero-slideshow');
   let start;
   backdrop.addEventListener('touchstart',e=>{start=e.touches[0]}, {passive:true});
